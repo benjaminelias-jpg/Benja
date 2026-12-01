@@ -129,6 +129,10 @@ Cada regla viene de una corrección de Brayan: respétalas por defecto y no las 
 - **Sonidos de transición suaves y variados:** nada de capas saturadas que suenen a «soplar el micrófono»; ~14–16 dB
   por debajo de la voz y alternar entre varios whoosh limpios de SONIDOS (nunca el mismo dos veces seguidas).
 
+- **No fiarse solo del audio:** quitar claqueta/aplauso, charla fuera de cámara, ajustes de cámara, risas entre tomas,
+  entrar o salir del plano. Al terminar el corte, repaso VISUAL completo del vídeo montado (hojas de fotogramas a
+  2–4 fps + escucha en cada unión) y quitar cualquier toma que esté mal o claramente no sea parte del vídeo.
+
 ## TTS (cuando haya que regrabar o arreglar una palabra)
 - «La voz de Sergio» = ElevenLabs **Sergio Morales** (`voiceId` 558 del catálogo de Magnific), `audio_tts` con `eleven_v3`.
   Texto dicho normal: sin puntos suspensivos ni suspiros; emoción con una sola etiqueta suave.
