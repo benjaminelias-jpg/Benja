@@ -139,6 +139,11 @@ Cada regla viene de una corrección de Brayan: respétalas por defecto y no las 
   suaves hacia la cara al ritmo de la música y elementos que simplemente aparecen (banderas pequeñas y pocas).
 - **Logo de Kunfupay:** solo el isotipo «ku», con sus colores oficiales, sin el texto.
 
+- **Demos de pantalla:** orden estrictamente cronológico (nunca volver atrás ni repetir un momento); cada tramo de
+  pantalla retoma en el fotograma exacto donde acabó el anterior; lo que se ve = lo que se dice (si no hay pantalla
+  que encaje, plano a pantalla completa); usar los momentos en que mira el ordenador como pista de que está operando;
+  acelerar lo repetitivo y hacer un zoom out antes de salir para que se entienda dónde estamos.
+
 ## TTS (cuando haya que regrabar o arreglar una palabra)
 - «La voz de Sergio» = ElevenLabs **Sergio Morales** (`voiceId` 558 del catálogo de Magnific), `audio_tts` con `eleven_v3`.
   Texto dicho normal: sin puntos suspensivos ni suspiros; emoción con una sola etiqueta suave.
