@@ -133,6 +133,12 @@ Cada regla viene de una corrección de Brayan: respétalas por defecto y no las 
   entrar o salir del plano. Al terminar el corte, repaso VISUAL completo del vídeo montado (hojas de fotogramas a
   2–4 fps + escucha en cada unión) y quitar cualquier toma que esté mal o claramente no sea parte del vídeo.
 
+- **Barridos laterales = cortina difuminada:** negro o lavanda semitransparente que se desvanece progresivamente hacia
+  el centro (nunca un bloque de color duro ni una barra). Texto alineado en una rejilla, tipografía elegante con
+  jerarquía clara, nada cortado en los bordes. No abusar: pocos barridos para las ideas clave; alternar con zooms
+  suaves hacia la cara al ritmo de la música y elementos que simplemente aparecen (banderas pequeñas y pocas).
+- **Logo de Kunfupay:** solo el isotipo «ku», con sus colores oficiales, sin el texto.
+
 ## TTS (cuando haya que regrabar o arreglar una palabra)
 - «La voz de Sergio» = ElevenLabs **Sergio Morales** (`voiceId` 558 del catálogo de Magnific), `audio_tts` con `eleven_v3`.
   Texto dicho normal: sin puntos suspensivos ni suspiros; emoción con una sola etiqueta suave.
