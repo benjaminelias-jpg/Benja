@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Funnels Brevo self-service</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#121316);--dot:light-dark(#cfd3d9,#26292e);--card:light-dark(#fff,#1c1e22);--ink:light-dark(#121316,#eef0f2);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#d4d6da,#30333a);--acc:#ff4f00;--blue:light-dark(#2563eb,#6ea0ff);--green:light-dark(#0b7a43,#3ccf87);--violet:light-dark(#7c3aed,#b18cff);--amber:light-dark(#b45309,#f5b453);--red:light-dark(#c0262d,#ff7a7f)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Geist,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{padding:12px max(2vw,16px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border-bottom:1px solid var(--line);background:var(--card);z-index:5}
+header h1{font-size:19px;margin:0;letter-spacing:-.01em}
+header .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mute)}
+header .leg span{display:inline-flex;align-items:center;gap:6px}
+header .leg i{display:inline-block;width:22px;height:0;border-top:2px solid var(--ink)}
+header .leg i.d{border-top:2px dashed var(--acc)}
+.tools{margin-left:auto;display:flex;gap:6px}
+.tools button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-width:38px;height:36px;cursor:pointer;padding:0 10px}
+main{flex:1;display:flex;min-height:0}
+#vp{flex:1;overflow:auto;position:relative;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:22px 22px;cursor:grab}
+#vp.drag{cursor:grabbing}
+#board{position:relative;width:2440px;height:1880px;transform-origin:0 0}
+svg#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.node{position:absolute;width:330px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 1px 0 rgba(0,0,0,.04);cursor:pointer;transition:border-color .15s}
+.node:hover,.node.sel{border-color:var(--ink)}
+.node h3{margin:0 0 4px;font-size:15.5px;line-height:1.25}
+.node .tag{display:inline-block;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:20px;margin-bottom:6px;color:#fff}
+.node p{margin:4px 0;font-size:13px;color:var(--mute)}
+.node p b{color:var(--ink);font-weight:500}
+.node ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+.node li{margin:2px 0}
+.node.entry{width:250px;border-color:var(--blue)}
+.node.router{width:300px;border:2px solid var(--violet)}
+.node.sat{width:280px;border:1.5px dashed var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.node.mech{width:auto}
+.lane{position:absolute;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.02em}
+.wl{font:500 11.5px Geist,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.wl.d{fill:var(--acc)}
+aside{width:min(420px,92vw);border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:16px 18px;display:none}
+aside.open{display:block}
+aside h2{font-size:18px;margin:0 0 6px}
+aside table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
+aside td,aside th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+aside th{color:var(--mute);font-weight:500}
+aside .x{float:right;font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;width:34px;height:34px;cursor:pointer}
+aside p{margin:6px 0}
+.note{font-size:12.5px;color:var(--mute)}
+@media(max-width:700px){aside.open{position:fixed;inset:auto 0 0 0;width:100%;height:60vh;border-left:0;border-top:1px solid var(--line);z-index:10}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧠 Ecosistema self-service en Brevo · Kunfupay + herramientas</h1>
+  <div class="leg">
+    <span><i></i>Paso de funnel (activador)</span>
+    <span><i class="d"></i>🎯 Retargeting en Meta</span>
+    <span>Haz clic en un panel para ver su secuencia</span>
+  </div>
+  <div class="tools"><button id="zo" aria-label="Alejar">−</button><button id="zr">100 %</button><button id="zi" aria-label="Acercar">+</button></div>
+</header>
+<main>
+<div id="vp"><div id="board"><svg id="wires"></svg></div></div>
+<aside id="det"></aside>
+</main>
+
+<script>
+{
+const C={blue:'var(--blue)',violet:'var(--violet)',green:'var(--green)',acc:'var(--acc)',amber:'var(--amber)',red:'var(--red)',ink:'var(--ink)'};
+const N=[
+ // Entradas
+ {id:'e1',x:40,y:90,k:'entry',t:'📲 Registro desde AutoDM',tag:['Entrada',C.blue],p:[['Señal','app=kunfu-dm en el registro · KUNFU_TOOL_KEYS contiene kunfu-dm'],['UTM','autodm_registro_* · autodm_follow · autodm_bio']]},
+ {id:'e2',x:40,y:400,k:'entry',t:'🛒 Registro Kunfupay (ads / landing)',tag:['Entrada',C.blue],p:[['Señal','registro en business con UTM de adquisición, hubs o SaaS'],['Cualificación','QualifiedLead / NotQualifiedLead del alta (paso 4 + paso 5)']]},
+ {id:'e3',x:40,y:760,k:'entry',t:'💳 Registro Wallet',tag:['Entrada',C.blue],p:[['Señal','registro en app.kunfupay o evento walletRequested'],['UTM','wallet_latam_* · mediads_wallet']]},
+ {id:'e4',x:40,y:1040,k:'entry',t:'🔗 Orgánico, invitado o descalificado de landing',tag:['Entrada',C.blue],p:[['Señal','sin UTM de pago, enlace de invitado o utm_origen=no_cualificado']]},
+ // Router
+ {id:'r',x:390,y:520,k:'router',t:'🧭 Clasificación automática',tag:['Brevo · segmentos',C.violet],p:[['Lee','KUNFU_ORIGEN · KUNFU_QUALIFIED · KUNFU_STAGE'],['Hace','asigna un solo funnel activo, por prioridad']],l:['F5 Vendiendo','F4 Tienda aprobada','F3 Tienda en revisión','F1 AutoDM · F2 Kunfupay','F2b Descalificados · F6 Wallet']},
+ // Funnels
+ {id:'f1',x:800,y:40,t:'🤖 F1 · AutoDM → Kunfupay',tag:['Conciencia baja',C.amber],p:[['Objetivo','1) terminar AutoDM 2) entender Kunfupay 3) pedir tienda'],['Salida','tienda solicitada → F3']],l:['D0 Conecta tu Instagram en 3 pasos','D1 (si no activó) tutorial + WhatsApp','D2 «Ya automatizas tus DMs. ¿Y cuando te quieran pagar?»','D4 Métodos de pago locales · hasta un 30 % más','D6 La factura se la hacemos nosotros (MoR)','D8 Vídeo demo (VSL)','D14 Pide tu tienda']},
+ {id:'f2',x:800,y:420,t:'🛒 F2 · Kunfupay → pedir tienda',tag:['Conciencia media-alta',C.green],p:[['Objetivo','pedir tienda con toda la información'],['Personaliza','según KUNFU_UTM_CAMPAIGN: SaaS · hubs · fiscal'],['Salida','tienda solicitada → F3']],l:['D0 Tu cuenta está lista: pide tu tienda (2 min) + checklist','D1 Cómo funciona: le cobras con Kunfupay, la factura es nuestra','D2 El ángulo de su campaña','D4 Objeciones: ¿es legal? ¿cuánto cuesta?','D6 WhatsApp comercial si es de alto valor','D9 Recordatorio · D14 Último aviso']},
+ {id:'f2b',x:800,y:830,t:'🌱 F2b · Descalificados / aún no vende',tag:['Nutrir sin saturar',C.mute||C.ink],p:[['Entrada','no_cualificado · factura 0–500 € · producto físico'],['Objetivo','no pasar a ventas; wallet y volver cuando venda'],['Salida','sube facturación o pide tienda → F2/F3']],l:['D0 Abre tu cuenta y tarjeta (wallet)','D7 Cómo vender tu primer producto digital','Mensual: novedades y casos']},
+ {id:'f6',x:800,y:1180,t:'💳 F6 · Wallet',tag:['Cuenta y tarjeta',C.blue],p:[['Objetivo','KYC → usar la wallet → si vende, tienda'],['Salida','responde «vendo algo» → F2']],l:['D0 Completa tu verificación (KYC)','D2 Tu tarjeta y retiros con IBAN','D5 ¿Vendes cursos o servicios? Cobra con Kunfupay']},
+ {id:'f3',x:1250,y:300,t:'⏳ F3 · Tienda en revisión',tag:['Evitar el rechazo',C.violet],p:[['Entrada','shop_requested'],['Objetivo','aprobación rápida: info completa + KYC'],['Salida','aprobada → F4 · rechazada → F3r']],l:['Al instante: lo que revisamos (qué vendes, cómo entregas, dónde promocionas, web o Instagram)','+24 h si falta KYC: complétalo','+48 h: sigue en revisión, prepara tu primer producto']},
+ {id:'f3r',x:1250,y:700,t:'❌ F3r · Tienda rechazada',tag:['Según el motivo',C.red],p:[['Lee','KUNFU_REJECT_REASON']],l:['Falta información (33 %) → guía y re-solicitar → F3','Volumen insuficiente (27 %) → F2b, revisar en 60 días','Producto físico (14 %) → F6 wallet','Tipo no admitido (27 %) → cierre amable']},
+ {id:'f4',x:1700,y:300,t:'🚀 F4 · Aprobada → primera venta',tag:['Activación',C.green],p:[['Entrada','shopApproved'],['Objetivo','primer cobro en 14 días'],['Salida','primera venta → F5 · 21 días sin venta → F7']],l:['D0 Checklist: producto, link de pago, métodos locales','D1 Vídeo: así ve tu cliente el checkout','D3 Dónde compartir el link (bio, DMs, AutoDM)','D5 Precio en moneda local','D8 Llamada de activación si no hay producto','D14 Caso real de otro creador']},
+ {id:'f5',x:2080,y:120,t:'⭐ F5 · Vendiendo → retención',tag:['Ecosistema',C.green],p:[['Entrada','primera venta'],['Herramienta según KUNFU_STORE_CATEGORY','']],l:['🎓 Cursos → Classroom + AutoDM','🧑‍🏫 Mentorías y consultoría → Calendar + Bio','💻 SaaS y suscripción → Payflow (cobros recurrentes) + Calendar para demos','👥 Comunidad → Classroom + AutoDM','📣 Agencia y servicios → Calendar + links de pago','🏁 Hitos: 1.ª venta · 10 ventas · 1.000 € · primer retiro']},
+ {id:'f7',x:2080,y:760,t:'🔁 F7 · Recuperación',tag:['Win-back',C.amber],p:[['Entrada','vendedor 30 días sin ventas · tienda aprobada 21 días sin venta · registrado 30 días sin actividad'],['Salida','vuelve a vender → F5 · crea producto → F4']],l:['Encuesta de 1 clic: ¿qué te frenó?','Ayuda concreta según la respuesta','WhatsApp del equipo']},
+ // Retargeting
+ {id:'r2',x:1250,y:40,k:'sat',t:'🎯 RT · AutoDM sin tienda',tag:['Meta · 3 vídeos',C.acc],p:[['Público','Registros AutoDM 30 d − SubmitApplication'],['Optimiza','SubmitApplication']],l:['Kunfupay en 30 s','«Ya automatizas, ahora cobra»','VSL demo 2 min']},
+ {id:'r1',x:390,y:250,k:'sat',t:'🎯 RT · Registrados sin tienda',tag:['Meta · 3 vídeos',C.acc],p:[['Público','CompleteRegistration 30 d − SubmitApplication'],['Optimiza','SubmitApplication · 4–6 €/día']],l:['Demo: pide tu tienda en 2 min','¿Es legal? Así funciona el MoR','Métodos de pago locales']},
+ {id:'r3',x:1700,y:740,k:'sat',t:'🎯 RT · Tienda aprobada sin venta',tag:['Meta · 2 vídeos',C.acc],p:[['Público','shopApproved 30 d − primera venta'],['Optimiza','clic a la app (o evento «producto creado»)']],l:['Crea tu producto y tu link de pago','Comparte tu link en bio y DMs']},
+ {id:'r4',x:390,y:1200,k:'sat',t:'🎯 RT · Descalificados de landing',tag:['Meta · 2 estáticos',C.acc],p:[['Público','visitas a /potencial 30 d'],['Optimiza','walletRequested']],l:['Tu cuenta y tarjeta en minutos','Cobra del exterior con IBAN']},
+ {id:'r5',x:2080,y:540,k:'sat',t:'🎯 RT · Vendedores activos',tag:['Meta · 1 vídeo por herramienta',C.acc],p:[['Público','segmento Brevo «vendiendo» subido a Meta'],['Optimiza','activación de herramienta']],l:['Vídeo según su categoría (Classroom, Calendar, AutoDM, Payflow)']},
+];
+const E=[
+ ['e1','r','registro'],['e2','r','registro'],['e3','r','registro'],['e4','r','registro'],
+ ['r','f1','origen = AutoDM'],['r','f2','origen = Kunfupay y cualificado'],['r','f2b','no cualificado'],['r','f6','origen = wallet'],
+ ['f1','f3','tienda solicitada'],['f2','f3','tienda solicitada'],['f2b','f2','sube facturación'],['f6','f2','«vendo algo»'],
+ ['f3','f4','aprobada'],['f3','f3r','rechazada'],['f3r','f3','re-solicita'],['f3r','f6','producto físico'],
+ ['f4','f5','primera venta'],['f4','f7','21 días sin venta'],['f5','f7','30 días sin venta'],['f7','f5','vuelve a vender'],
+ ['f1','r2','sin tienda 7 días',1],['f2','r1','sin tienda 3 días',1],['f4','r3','sin venta 7 días',1],['f2b','r4','visitó /potencial',1],['f5','r5','vendiendo',1]
+];
+const DET={
+ r:{h:'🧭 Mecánica en Brevo',b:`<p><b>Atributos que llegan de la app</b> (ya existen): KUNFU_IS_VENDOR, KUNFU_BUSINESS_NAME, KUNFU_UTM_*, KUNFU_TOOL_KEYS, KUNFU_MARKETING_CONSENT.</p><p><b>Atributos nuevos que hay que sincronizar</b>:</p><table><tr><th>Atributo</th><th>Valores</th></tr><tr><td>KUNFU_ORIGEN</td><td>autodm · kunfupay · wallet · organico</td></tr><tr><td>KUNFU_QUALIFIED</td><td>true / false (alta)</td></tr><tr><td>KUNFU_STAGE</td><td>registrado · tienda_solicitada · aprobada · rechazada · vendiendo · inactivo</td></tr><tr><td>KUNFU_KYC</td><td>pendiente · revision · aprobado</td></tr><tr><td>KUNFU_REJECT_REASON</td><td>info · volumen · fisico · no_admitido</td></tr><tr><td>KUNFU_STORE_CATEGORY</td><td>cursos · mentorias · saas · comunidad · servicios</td></tr><tr><td>KUNFU_FIRST_SALE / KUNFU_DAYS_NO_SALE</td><td>fecha / número</td></tr></table><p><b>Cómo se mueve un contacto</b>: cada funnel tiene un segmento de entrada y una lista. Un flujo con disparador «coincide con el segmento» lo añade a la lista; el funnel arranca con «añadido a la lista». Al entrar en una lista nueva se quita de la anterior, y cada email comprueba que sigue en su segmento antes de enviarse.</p><p><b>Prioridad</b> (un solo funnel activo): F5 › F4 › F3 › F3r › F1/F2 › F2b/F6.</p><p class="note">Etiquetas: Brevo no tiene etiquetas como tal; se usan KUNFU_STAGE y las listas. El consentimiento de marketing está en false en la mayoría: los emails de onboarding van como transaccionales y el resto solo a quien lo acepta.</p>`},
+};
+const board=document.getElementById('board'),svg=document.getElementById('wires');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+N.forEach(n=>{const d=document.createElement('div');d.className='node '+(n.k||'');d.id=n.id;d.style.left=n.x+'px';d.style.top=n.y+'px';
+ d.innerHTML=`<span class="tag" style="background:${n.tag[1]}">${esc(n.tag[0])}</span><h3>${esc(n.t)}</h3>${(n.p||[]).map(p=>`<p><b>${esc(p[0])}</b>${p[1]?': '+esc(p[1]):''}</p>`).join('')}${n.l?`<ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`;
+ d.addEventListener('click',()=>open(n));board.appendChild(d)});
+const mech=document.createElement('div');mech.className='node mech';mech.style.left='40px';mech.style.top='1480px';mech.style.right='40px';
+mech.innerHTML=`<span class="tag" style="background:var(--violet)">Brevo · cómo se monta</span><h3>🗂️ Listas, segmentos y salidas</h3><ul style="columns:2;column-gap:40px"><li><b>Listas</b>: una por funnel (L-F1 AutoDM, L-F2 Kunfupay, L-F2b Descalificados, L-F3 Revisión, L-F3r Rechazada, L-F4 Aprobada, L-F5 Vendiendo, L-F6 Wallet, L-F7 Recuperación)</li><li><b>Segmentos de entrada</b>: por KUNFU_ORIGEN, KUNFU_QUALIFIED y KUNFU_STAGE</li><li><b>Disparadores</b>: «coincide con el segmento» → añadir a lista → «añadido a la lista» arranca el funnel</li><li><b>Salida</b>: al pasar de etapa se quita de la lista anterior; nunca dos funnels a la vez</li><li><b>Eventos que faltan en la app</b>: tienda solicitada/aprobada/rechazada con motivo, primera venta, herramienta activada</li><li><b>Meta</b>: los segmentos de Brevo (vendiendo, sin tienda) se suben como públicos para el retargeting</li></ul><p class="note">Haz clic en «Clasificación automática» para ver los atributos que hay que sincronizar.</p>`;
+board.appendChild(mech);
+const det=document.getElementById('det');
+function open(n){document.querySelectorAll('.node').forEach(x=>x.classList.toggle('sel',x.id===n.id));
+ const d=DET[n.id];det.classList.add('open');
+ det.innerHTML=`<button class="x" aria-label="Cerrar">×</button><h2>${esc(d?d.h:n.t)}</h2>`+(d?d.b:`${(n.p||[]).map(p=>`<p><b>${esc(p[0])}</b>${p[1]?': '+esc(p[1]):''}</p>`).join('')}${n.l?`<table><tr><th>${n.k==='sat'?'Pieza':'Paso'}</th></tr>${n.l.map(x=>`<tr><td>${esc(x)}</td></tr>`).join('')}</table>`:''}<p class="note">${n.k==='sat'?'Se lanza en Meta con el público indicado; se excluye a quien ya avanzó de etapa.':'Cada envío comprueba que el contacto sigue en este funnel. Canal: email; WhatsApp solo donde se indica.'}</p>`);
+ det.querySelector('.x').onclick=()=>{det.classList.remove('open');document.querySelectorAll('.node').forEach(x=>x.classList.remove('sel'));requestAnimationFrame(draw)};requestAnimationFrame(draw)}
+function box(id){const e=document.getElementById(id);return{x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}}
+function draw(){let s=`<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+ E.forEach(([a,b,lab,d])=>{const A=box(a),B=box(b);const ac={x:A.x+A.w/2,y:A.y+A.h/2},bc={x:B.x+B.w/2,y:B.y+B.h/2};
+  let p1,p2;
+  if(Math.abs(bc.x-ac.x)>Math.abs(bc.y-ac.y)*0.6){const dir=bc.x>ac.x?1:-1;p1={x:dir>0?A.x+A.w:A.x,y:ac.y};p2={x:dir>0?B.x:B.x+B.w,y:bc.y}}
+  else{const dir=bc.y>ac.y?1:-1;p1={x:ac.x,y:dir>0?A.y+A.h:A.y};p2={x:bc.x,y:dir>0?B.y:B.y+B.h}}
+  const mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;const horiz=Math.abs(p2.x-p1.x)>Math.abs(p2.y-p1.y);
+  const path=horiz?`M${p1.x},${p1.y} C${mx},${p1.y} ${mx},${p2.y} ${p2.x},${p2.y}`:`M${p1.x},${p1.y} C${p1.x},${my} ${p2.x},${my} ${p2.x},${p2.y}`;
+  const col=d?'var(--acc)':'var(--ink)';
+  s+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="1.8" ${d?'stroke-dasharray="6 5"':''} marker-end="url(#a)" style="color:${col}" opacity=".85"/>`;
+  s+=`<text class="wl ${d?'d':''}" x="${mx}" y="${my-6}" text-anchor="middle">${esc(lab)}</text>`});
+ svg.innerHTML=s}
+draw();window.addEventListener('load',draw);document.fonts&&document.fonts.ready.then(draw);
+// zoom + pan
+let z=1;const vp=document.getElementById('vp'),zr=document.getElementById('zr');
+const setZ=v=>{z=Math.min(1.6,Math.max(.35,v));board.style.transform=`scale(${z})`;board.style.marginRight=(2440*(z-1))+'px';board.style.marginBottom=(1880*(z-1))+'px';zr.textContent=Math.round(z*100)+' %'};
+document.getElementById('zi').onclick=()=>setZ(z+.1);document.getElementById('zo').onclick=()=>setZ(z-.1);zr.onclick=()=>setZ(1);
+if(innerWidth<900)setZ(.5);
+let dr=null;vp.addEventListener('pointerdown',e=>{if(e.target.closest('.node'))return;dr={x:e.clientX,y:e.clientY,l:vp.scrollLeft,t:vp.scrollTop};vp.classList.add('drag')});
+addEventListener('pointermove',e=>{if(!dr)return;vp.scrollLeft=dr.l-(e.clientX-dr.x);vp.scrollTop=dr.t-(e.clientY-dr.y)});
+addEventListener('pointerup',()=>{dr=null;vp.classList.remove('drag')});
+}
+</script>
+</body>
+</html>
