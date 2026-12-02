@@ -19,9 +19,9 @@ header .leg i.d{border-top:2px dashed var(--acc)}
 .tools{margin-left:auto;display:flex;gap:6px}
 .tools button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-width:38px;height:36px;cursor:pointer;padding:0 10px}
 main{flex:1;display:flex;min-height:0}
-#vp{flex:1;overflow:auto;position:relative;touch-action:none;overscroll-behavior:contain;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:22px 22px;cursor:grab}
+#vp{flex:1;overflow:hidden;position:relative;touch-action:none;overscroll-behavior:contain;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:22px 22px;cursor:grab}
 #vp.drag{cursor:grabbing}
-#board{position:relative;width:2440px;height:1880px;transform-origin:0 0}
+#board{position:absolute;left:0;top:0;width:2440px;height:1880px;transform-origin:0 0;will-change:transform}
 svg#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .node{position:absolute;width:330px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 1px 0 rgba(0,0,0,.04);cursor:pointer;transition:border-color .15s}
 .node:hover,.node.sel{border-color:var(--ink)}
@@ -56,9 +56,9 @@ aside p{margin:6px 0}
   <div class="leg">
     <span><i></i>Paso de funnel (activador)</span>
     <span><i class="d"></i>🎯 Retargeting en Meta</span>
-    <span>Clic en un panel: su secuencia · Dos dedos para moverte · Pellizca para el zoom</span>
+    <span>Clic en un panel: su secuencia · Dos dedos para moverte · Pellizca para el zoom · Pulsa el % para verlo entero</span>
   </div>
-  <div class="tools"><button id="zo" aria-label="Alejar">−</button><button id="zr">100 %</button><button id="zi" aria-label="Acercar">+</button></div>
+  <div class="tools"><button id="zo" aria-label="Alejar">−</button><button id="zr" title="Ver todo">100 %</button><button id="zi" aria-label="Acercar">+</button></div>
 </header>
 <main>
 <div id="vp"><div id="board"><svg id="wires"></svg></div></div>
@@ -130,29 +130,32 @@ function draw(){let s=`<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5
   s+=`<text class="wl ${d?'d':''}" x="${mx}" y="${my-6}" text-anchor="middle">${esc(lab)}</text>`});
  svg.innerHTML=s}
 draw();window.addEventListener('load',draw);document.fonts&&document.fonts.ready.then(draw);
-// zoom + pan
-let z=1;const vp=document.getElementById('vp'),zr=document.getElementById('zr');
-const setZ=v=>{z=Math.min(1.6,Math.max(.35,v));board.style.transform=`scale(${z})`;board.style.marginRight=(2440*(z-1))+'px';board.style.marginBottom=(1880*(z-1))+'px';zr.textContent=Math.round(z*100)+' %'};
-document.getElementById('zi').onclick=()=>setZ(z+.1);document.getElementById('zo').onclick=()=>setZ(z-.1);zr.onclick=()=>setZ(1);
-if(innerWidth<900)setZ(.5);
-// zoom anclado al punto del cursor o de los dedos
-const zoomAt=(nz,cx,cy)=>{const r=vp.getBoundingClientRect(),ox=cx-r.left,oy=cy-r.top,px=(vp.scrollLeft+ox)/z,py=(vp.scrollTop+oy)/z;setZ(nz);vp.scrollLeft=px*z-ox;vp.scrollTop=py*z-oy};
-// pellizco en el trackpad (Chrome, Edge, Firefox: llega como rueda con ctrlKey) y Ctrl/Cmd + rueda
-vp.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();zoomAt(z*Math.exp(-e.deltaY*0.006),e.clientX,e.clientY)},{passive:false});
+// lienzo infinito: posición (tx, ty) y zoom (z) sin bordes
+let z=1,tx=24,ty=24;const vp=document.getElementById('vp'),zr=document.getElementById('zr');
+const apply=()=>{board.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;vp.style.backgroundSize=`${22*z}px ${22*z}px`;vp.style.backgroundPosition=`${tx}px ${ty}px`;zr.textContent=Math.round(z*100)+' %'};
+const clampZ=v=>Math.min(2.5,Math.max(.15,v));
+// zoom anclado a un punto de la pantalla
+const zoomAt=(nz,cx,cy)=>{const r=vp.getBoundingClientRect(),ox=cx-r.left,oy=cy-r.top,px=(ox-tx)/z,py=(oy-ty)/z;z=clampZ(nz);tx=ox-px*z;ty=oy-py*z;apply()};
+const center=()=>{const r=vp.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+document.getElementById('zi').onclick=()=>zoomAt(z*1.2,...center());document.getElementById('zo').onclick=()=>zoomAt(z/1.2,...center());
+// botón del porcentaje: encuadra todo el diagrama
+zr.onclick=()=>{const r=vp.getBoundingClientRect();z=clampZ(Math.min(r.width/2480,r.height/1720));tx=(r.width-2440*z)/2;ty=(r.height-1700*z)/2;apply()};
+if(innerWidth<900){z=.45}apply();
+// trackpad: dos dedos mueven, pellizco (ctrlKey) hace zoom; ratón: Ctrl/Cmd + rueda hace zoom
+vp.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){zoomAt(z*Math.exp(-e.deltaY*0.006),e.clientX,e.clientY)}else{const k=e.deltaMode===1?16:1;tx-=e.deltaX*k;ty-=e.deltaY*k;apply()}},{passive:false});
 // pellizco en el trackpad en Safari
 let gz=1;vp.addEventListener('gesturestart',e=>{e.preventDefault();gz=z});
 vp.addEventListener('gesturechange',e=>{e.preventDefault();zoomAt(gz*e.scale,e.clientX,e.clientY)});
 vp.addEventListener('gestureend',e=>e.preventDefault());
-// arrastrar para moverse y pellizco con dos dedos en pantallas táctiles
+// ratón o un dedo: arrastrar; dos dedos en pantalla táctil: mover y zoom a la vez
 const pts=new Map();let dr=null,pinch=null;
 vp.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pts.size===2){const [a,b]=[...pts.values()],r=vp.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z,px:(vp.scrollLeft+mx)/z,py:(vp.scrollTop+my)/z};dr=null;vp.classList.remove('drag');return}
- if(e.target.closest('.node'))return;dr={x:e.clientX,y:e.clientY,l:vp.scrollLeft,t:vp.scrollTop};vp.classList.add('drag')});
+ if(pts.size===2){const [a,b]=[...pts.values()],r=vp.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z,px:(mx-tx)/z,py:(my-ty)/z};dr=null;vp.classList.remove('drag');return}
+ if(e.target.closest('.node'))return;dr={x:e.clientX,y:e.clientY,tx,ty};vp.classList.add('drag')});
 addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pinch&&pts.size===2){e.preventDefault();const [a,b]=[...pts.values()],r=vp.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
-  // dos dedos: zoom con la distancia y desplazamiento con el punto medio
-  setZ(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);vp.scrollLeft=pinch.px*z-mx;vp.scrollTop=pinch.py*z-my;return}
- if(!dr)return;vp.scrollLeft=dr.l-(e.clientX-dr.x);vp.scrollTop=dr.t-(e.clientY-dr.y)});
+ if(pinch&&pts.size===2){const [a,b]=[...pts.values()],r=vp.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
+  z=clampZ(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);tx=mx-pinch.px*z;ty=my-pinch.py*z;apply();return}
+ if(!dr)return;tx=dr.tx+(e.clientX-dr.x);ty=dr.ty+(e.clientY-dr.y);apply()});
 const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;dr=null;vp.classList.remove('drag')};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 }
