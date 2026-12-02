@@ -19,7 +19,7 @@ header .leg i.d{border-top:2px dashed var(--acc)}
 .tools{margin-left:auto;display:flex;gap:6px}
 .tools button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-width:38px;height:36px;cursor:pointer;padding:0 10px}
 main{flex:1;display:flex;min-height:0}
-#vp{flex:1;overflow:auto;position:relative;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:22px 22px;cursor:grab}
+#vp{flex:1;overflow:auto;position:relative;touch-action:none;overscroll-behavior:contain;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:22px 22px;cursor:grab}
 #vp.drag{cursor:grabbing}
 #board{position:relative;width:2440px;height:1880px;transform-origin:0 0}
 svg#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -56,7 +56,7 @@ aside p{margin:6px 0}
   <div class="leg">
     <span><i></i>Paso de funnel (activador)</span>
     <span><i class="d"></i>🎯 Retargeting en Meta</span>
-    <span>Haz clic en un panel para ver su secuencia</span>
+    <span>Clic en un panel: su secuencia · Dos dedos para moverte · Pellizca para el zoom</span>
   </div>
   <div class="tools"><button id="zo" aria-label="Alejar">−</button><button id="zr">100 %</button><button id="zi" aria-label="Acercar">+</button></div>
 </header>
@@ -135,9 +135,26 @@ let z=1;const vp=document.getElementById('vp'),zr=document.getElementById('zr');
 const setZ=v=>{z=Math.min(1.6,Math.max(.35,v));board.style.transform=`scale(${z})`;board.style.marginRight=(2440*(z-1))+'px';board.style.marginBottom=(1880*(z-1))+'px';zr.textContent=Math.round(z*100)+' %'};
 document.getElementById('zi').onclick=()=>setZ(z+.1);document.getElementById('zo').onclick=()=>setZ(z-.1);zr.onclick=()=>setZ(1);
 if(innerWidth<900)setZ(.5);
-let dr=null;vp.addEventListener('pointerdown',e=>{if(e.target.closest('.node'))return;dr={x:e.clientX,y:e.clientY,l:vp.scrollLeft,t:vp.scrollTop};vp.classList.add('drag')});
-addEventListener('pointermove',e=>{if(!dr)return;vp.scrollLeft=dr.l-(e.clientX-dr.x);vp.scrollTop=dr.t-(e.clientY-dr.y)});
-addEventListener('pointerup',()=>{dr=null;vp.classList.remove('drag')});
+// zoom anclado al punto del cursor o de los dedos
+const zoomAt=(nz,cx,cy)=>{const r=vp.getBoundingClientRect(),ox=cx-r.left,oy=cy-r.top,px=(vp.scrollLeft+ox)/z,py=(vp.scrollTop+oy)/z;setZ(nz);vp.scrollLeft=px*z-ox;vp.scrollTop=py*z-oy};
+// pellizco en el trackpad (Chrome, Edge, Firefox: llega como rueda con ctrlKey) y Ctrl/Cmd + rueda
+vp.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();zoomAt(z*Math.exp(-e.deltaY*0.006),e.clientX,e.clientY)},{passive:false});
+// pellizco en el trackpad en Safari
+let gz=1;vp.addEventListener('gesturestart',e=>{e.preventDefault();gz=z});
+vp.addEventListener('gesturechange',e=>{e.preventDefault();zoomAt(gz*e.scale,e.clientX,e.clientY)});
+vp.addEventListener('gestureend',e=>e.preventDefault());
+// arrastrar para moverse y pellizco con dos dedos en pantallas táctiles
+const pts=new Map();let dr=null,pinch=null;
+vp.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pts.size===2){const [a,b]=[...pts.values()],r=vp.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z,px:(vp.scrollLeft+mx)/z,py:(vp.scrollTop+my)/z};dr=null;vp.classList.remove('drag');return}
+ if(e.target.closest('.node'))return;dr={x:e.clientX,y:e.clientY,l:vp.scrollLeft,t:vp.scrollTop};vp.classList.add('drag')});
+addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&pts.size===2){e.preventDefault();const [a,b]=[...pts.values()],r=vp.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
+  // dos dedos: zoom con la distancia y desplazamiento con el punto medio
+  setZ(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);vp.scrollLeft=pinch.px*z-mx;vp.scrollTop=pinch.py*z-my;return}
+ if(!dr)return;vp.scrollLeft=dr.l-(e.clientX-dr.x);vp.scrollTop=dr.t-(e.clientY-dr.y)});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;dr=null;vp.classList.remove('drag')};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
 }
 </script>
 </body>
