@@ -1,0 +1,211 @@
+<title>Self-service semana 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work
+   IDEA a line-by-line incident board: each campaign is a route and the page marks where it breaks
+   PICTURE journey rows, one per campaign, with shrinking step bars and the break point in orange
+   COLOUR white ground, near-black ink, Kunfupay orange for breaks and the lead series, one grey
+   TYPE Geist 700 display + Geist text
+   LAYOUT laptop: finding title + 5 figures, then the full-width journey board; phone: stacked, steps 2 per row */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--card:light-dark(#f4f5f6,#1b1d20);--ink:light-dark(#101113,#eef0f2);--mute:light-dark(#5b5f66,#9ba1a9);--line:light-dark(#dfe1e4,#2d3035);--acc:#ff4f00;--q:light-dark(#c2c6cc,#4b5058);--ok:light-dark(#0b7a43,#3ccf87)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.06;letter-spacing:-.02em;margin:0 0 8px;max-width:24ch}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:0 0 4px}
+h2+p.s{margin:0 0 16px}
+.s{color:var(--mute);font-size:15px;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-top:22px}
+.k{border-top:3px solid var(--ink);padding-top:8px}
+.k.o{border-color:var(--acc)}
+.k b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.k.o b{color:var(--acc)}
+.k span{font-size:14px;color:var(--mute)}
+.route{display:grid;grid-template-columns:minmax(10em,17%) minmax(0,1fr);gap:10px 18px;padding:16px 0;border-top:1px solid var(--line);align-items:start}
+.route .nm b{display:block;font-size:16px;line-height:1.25}
+.route .nm span{font-size:13px;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.st{background:var(--card);border-radius:8px;padding:9px 11px}
+.st .l{font-size:13px;color:var(--mute);line-height:1.25;min-height:2.5em}
+.st .n{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.st .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.st .bar i{display:block;height:100%;background:var(--ink)}
+.st.br{background:color-mix(in srgb,var(--acc) 14%,var(--bg));outline:1.5px solid var(--acc)}
+.st.br .n{color:var(--acc)}
+.st.br .l::after{content:" · se rompe aquí";color:var(--acc);font-weight:500}
+.st.na{opacity:.45}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hb{display:grid;grid-template-columns:minmax(7em,30%) minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:9px 0;font-size:14.5px}
+.hb .t{height:22px;background:var(--card);border-radius:3px;overflow:hidden}
+.hb .t i{display:block;height:100%;background:var(--q)}
+.hb .t i.o{background:var(--acc)}
+.hb .v{text-align:right;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Geist,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.vsl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+.big{font-size:clamp(44px,6vw,72px);font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.box{background:var(--card);border-radius:10px;padding:14px 16px}
+.box h3{font-size:15px;margin:0 0 6px}
+.box ul{margin:0;padding-left:18px;font-size:14.5px}
+.box li{margin:4px 0}
+.necks{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+.neck{border-left:3px solid var(--acc);padding:2px 0 2px 14px}
+.neck b{display:block;font-size:30px;letter-spacing:-.02em;line-height:1.1}
+.neck p{margin:4px 0 0;font-size:14.5px}
+.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:820px){.grid2,.vsl{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.hb{grid-template-columns:minmax(6em,34%) minmax(0,1fr) 4.6em}}
+</style>
+
+<section class="band"><div class="in">
+  <h1>Las campañas self-service traen altas baratas, pero ninguna llega todavía al dinero</h1>
+  <p class="s">Primera semana: 27 de noviembre al 3 de diciembre de 2026 · Meta Ads, píxel de Kunfupay y producción (Daneris)</p>
+  <div class="kpis">
+    <div class="k"><b>767 €</b><span>invertidos en 6 campañas</span></div>
+    <div class="k"><b>264</b><span>altas atribuidas por UTM</span></div>
+    <div class="k"><b>63</b><span>KYC aprobados (24 %)</span></div>
+    <div class="k"><b>2</b><span>tiendas pedidas, 0 aprobadas</span></div>
+    <div class="k o"><b>0 €</b><span>depositados o vendidos</span></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Dónde se rompe cada camino</h2>
+  <p class="s">Cada barra se mide contra el primer paso de su fila. En naranja, el paso donde se pierde a todo el mundo.</p>
+  <div id="routes" style="margin-top:12px"></div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="in grid2">
+  <div>
+    <h2>Resultados por campaña</h2>
+    <p class="s">Gasto en Meta desde el lanzamiento; altas y pasos medidos en producción.</p>
+    <div class="scroll"><table id="camp"></table></div>
+    <p class="note">El ROAS de 4,96 que muestra Meta en Wallet no es dinero: sale de los 25 € que el GTM asigna a cada KYC.</p>
+  </div>
+  <div>
+    <h2>Wallet España paga 30 veces más por alta</h2>
+    <p class="s">Coste por alta en cada conjunto de Wallet.</p>
+    <div id="adsets"></div>
+    <p class="note">España: 147 € gastados, 4 altas en producción (6 según el píxel). Los anuncios que funcionan son las estáticas «Tarjeta en mano» (1,1–1,6 € por KYC) y «Noticia dólares».</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in grid2">
+  <div>
+    <h2>«Deja de pagar ManyChat» retiene 9 veces más que los demás reels</h2>
+    <p class="s">% de quienes empiezan el reel que llegan a cada punto. Reels de AutoDM en LATAM.</p>
+    <div class="fig" id="ret"></div>
+    <p class="note">La duración de cada reel también influye; aun así, el gancho de pagar menos por ManyChat es el más fuerte de la cuenta.</p>
+  </div>
+  <div>
+    <h2>Mejores anuncios de la semana</h2>
+    <p class="s">Por coste del resultado que optimiza cada campaña.</p>
+    <div class="scroll"><table id="best"></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="in">
+  <h2>La VSL casi no se reproduce, y no sabemos hasta dónde la ven</h2>
+  <p class="s">Está como vídeo principal en las tres landings self-service v2 (fiscal, pagos globales y patrón), en un test A/B al 50 % contra la versión sin vídeo.</p>
+  <div class="vsl" style="margin-top:18px">
+    <div>
+      <div class="big">21</div>
+      <p style="margin:6px 0 16px">reproducciones desde el 1 de diciembre, frente a 589 clics en el botón de esas mismas landings solo el día 2. Si la mitad ve la versión con vídeo, aproximadamente 1 de cada 15 le da al play (estimación).</p>
+      <div id="vslbars"></div>
+    </div>
+    <div class="cols">
+      <div class="box"><h3>Qué se mide hoy</h3><ul><li>El play (fiscal_video_play, metodos_video_play, patron_slf_video_play)</li><li>Los segundos vistos, solo al pulsar el botón</li><li>Esos segundos no se guardan en la ficha de la cuenta</li></ul></div>
+      <div class="box"><h3>Qué falta</h3><ul><li>Eventos de progreso al 25, 50, 75 y 100 %</li><li>Guardar utm_video_seconds en el alta para cruzarlo con KYC y tienda</li><li>Reproducción automática sin sonido, con subtítulos</li><li>Vídeo en las landings VSL dedicadas, hoy con reproductor vacío</li></ul></div>
+    </div>
+  </div>
+  <p class="note">Atajo para tener la curva de retención mañana: subir la VSL como anuncio de retargeting a registrados sin tienda; Meta da el 25/50/75/100 % sin desarrollo.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Cuellos de botella</h2>
+  <p class="s" style="margin-bottom:18px">Lo que frena el funnel, de más a menos grave.</p>
+  <div class="necks">
+    <div class="neck"><b>0 depósitos</b><p>De Wallet. 60 KYC aprobados y 12 cuentas con IBAN, pero nadie fondea. En toda la base: 1.891 altas nuevas y 3 depósitos.</p></div>
+    <div class="neck"><b>118 tiendas en cola</b><p>Espera media de 74 horas y 0 aprobaciones el 2 y el 3 de diciembre. Business se mide contra esta cola, no contra el mercado.</p></div>
+    <div class="neck"><b>0 de 91</b><p>Usuarios de AutoDM que pasan a Kunfupay. 53 instalan la herramienta en unos 15 minutos y se quedan ahí: falta el puente.</p></div>
+    <div class="neck"><b>865 visitas, 0 altas</b><p>Follow Me Ads lleva al perfil, pero el enlace de ManyChat no lleva UTM: no se puede saber si alguien se registra.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="in grid2">
+  <div>
+    <h2>Próximos pasos</h2>
+    <p class="s">Propuestas; no se ha cambiado nada en Meta.</p>
+    <div class="scroll"><table id="next"></table></div>
+  </div>
+  <div>
+    <h2>Datos que no cuadran</h2>
+    <p class="s">Hay que revisarlos antes de fiarse de las métricas de Meta.</p>
+    <div class="box" style="background:var(--bg);margin-top:12px"><ul>
+      <li>El píxel cuenta 33 shopApproved el 2 de diciembre; producción no registra ninguna aprobación nueva ese día.</li>
+      <li>El KYC tiene estado pero no fecha de verificación: no se puede medir cuánto se tarda del alta al KYC.</li>
+      <li>Wallet es una cuenta personal en app.kunfupay: no alimenta Kunfupay Business, que es ahora el foco.</li>
+      <li>Business lleva un día y 32 €: hay que esperar 3 o 4 días antes de juzgar anuncios.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <p class="foot">Fuentes: Meta Ads (gasto, resultados y vídeo por anuncio desde el lanzamiento de cada campaña), eventos del píxel de Kunfupay del 27/11 al 3/12, y producción vía Daneris (altas por utm_campaign, KYC, tiendas y depósitos, del 27/11 a las 09:00 del 3/12, hora de Madrid). La atribución es de primer toque por UTM.</p>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('es-ES');
+// Camino de cada campaña: [paso, valor, estado] ; br = se rompe, na = no aplica
+const R=[
+ ['💳 Wallet','296 € · cuenta personal',[['Altas',158],['KYC aprobado',60],['Cuenta con IBAN',12],['Depósito',0,'br']]],
+ ['💌 AutoDM Registro','218 €',[['Altas',91],['Instalan AutoDM',53],['KYC',0,'br'],['Piden tienda',0,'na']]],
+ ['🛒 Business','32 € · 1 día',[['Altas',5],['Piden tienda',2],['Aprobada',0,'br'],['Venta',0,'na']]],
+ ['🧪 MediaAds Wallet','58 €',[['Altas',10],['KYC aprobado',3],['Depósito',0,'br'],['—',null,'na']]],
+ ['💌 AutoDM Follow Me','63 €',[['Visitas al perfil',865],['Altas rastreables',0,'br'],['—',null,'na'],['—',null,'na']]],
+];
+document.getElementById('routes').innerHTML=R.map(([n,sub,st])=>{const top=st[0][1];return `<div class="route"><div class="nm"><b>${esc(n)}</b><span>${esc(sub)}</span></div><div class="steps">${st.map(([l,v,c])=>`<div class="st ${c||''}"><div class="l">${esc(l)}</div><div class="n">${v==null?'&nbsp;':fmt(v)}</div><div class="bar"><i style="width:${v==null?0:Math.max(v?2:0,v/top*100)}%"></i></div></div>`).join('')}</div></div>`}).join('');
+
+const C=[['Wallet',296,158,'1,9 €','60 KYC','0'],['MediaAds Wallet',58,10,'5,8 €','3 KYC','0'],['Business',32,5,'6,5 €','2 tiendas','0'],['AutoDM Registro',218,91,'2,4 €','53 instalan','0'],['AutoDM Follow Me',63,0,'—','865 visitas','—'],['AutoDM Comenta (pausada)',100,0,'—','3.030 interacciones','—']];
+document.getElementById('camp').innerHTML=`<tr><th>Campaña</th><th class="r">Gasto</th><th class="r">Altas</th><th class="r">€/alta</th><th>Siguiente paso</th><th class="r">Dinero</th></tr>`+C.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${r[1]} €</td><td class="r">${r[2]}</td><td class="r">${esc(r[3])}</td><td>${esc(r[4])}</td><td class="r">${esc(r[5])}</td></tr>`).join('');
+
+const A=[['Wallet LATAM B',0.42,'51 altas'],['Wallet LATAM A',1.23,'103 altas'],['Wallet España',36.8,'4 altas']];
+document.getElementById('adsets').innerHTML=A.map(a=>`<div class="hb"><span>${esc(a[0])}<br><span class="s" style="font-size:13px">${esc(a[2])}</span></span><span class="t"><i class="${a[1]>10?'o':''}" style="width:${Math.max(2,a[1]/36.8*100)}%"></i></span><span class="v">${a[1].toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})} €</span></div>`).join('');
+
+const B=[['Deja de pagar ManyChat · LATAM','AutoDM Registro','1,7 € / registro'],['ManyChat gratis · LATAM','AutoDM Registro','2,3 € / registro'],['Tarjeta en mano · LATAM B','Wallet','1,1 € / KYC'],['Tarjeta en mano · LATAM A','Wallet','1,6 € / KYC'],['Tarjeta en mano · Euronews','MediaAds','6,8 € / KYC'],['Le mandas el PDF · LATAM','Follow Me Ads','0,05 € / visita']];
+document.getElementById('best').innerHTML=`<tr><th>Anuncio</th><th>Campaña</th><th class="r">Coste</th></tr>`+B.map(b=>`<tr><td>${esc(b[0])}</td><td>${esc(b[1])}</td><td class="r">${esc(b[2])}</td></tr>`).join('');
+
+const T=[['Clics en el botón (2 dic)',589],['Reproducciones de la VSL (1–2 dic)',21]];
+document.getElementById('vslbars').innerHTML=T.map((t,i)=>`<div class="hb"><span>${esc(t[0])}</span><span class="t" style="background:var(--bg)"><i class="${i?'o':''}" style="width:${Math.max(1.5,t[1]/589*100)}%"></i></span><span class="v">${t[1]}</span></div>`).join('');
+
+// Retención de reels (% de quienes empiezan): 25, 50, 75, 100 %
+const S=[['Deja de pagar ManyChat',[22.7,14.5,11.6,8.0],1],['ManyChat gratis',[20.0,12.9,10.1,8.0],0],['Le mandas el PDF',[7.6,2.5,1.2,0.8],0],['Llegaste tarde',[2.6,0.8,0.4,0.3],0]];
+const box=document.getElementById('ret');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');box.appendChild(svg);
+const draw=()=>{const W=box.clientWidth,H=box.clientHeight,ml=40,mr=W<520?12:170,mt=16,mb=34,iw=W-ml-mr,ih=H-mt-mb,max=25;
+ const x=i=>ml+iw*i/3,y=v=>mt+ih*(1-v/max);
+ let s='';[0,5,10,15,20,25].forEach(v=>{s+=`<line x1="${ml}" x2="${ml+iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end" style="fill:var(--mute)">${v}%</text>`});
+ ['25 %','50 %','75 %','100 %'].forEach((l,i)=>{s+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" style="fill:var(--mute)">${l}</text>`});
+ S.forEach(([n,v,h],k)=>{const col=h?'var(--acc)':'var(--q)';s+=`<polyline fill="none" stroke="${col}" stroke-width="${h?3.5:2}" points="${v.map((p,i)=>x(i)+','+y(p)).join(' ')}"/>`+v.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p)}" r="${h?4.5:3}" fill="${col}"/>`).join('');
+  if(W>=520){const ly=[y(v[3])-10,y(v[3])+6,y(v[3])-4,y(v[3])+12][k];s+=`<text x="${x(3)+10}" y="${ly}" style="${h?'font-weight:700':'fill:var(--mute)'}">${esc(n)} ${String(v[3]).replace('.',',')}%</text>`}});
+ if(W<520)s+=`<text x="${x(1)+8}" y="${y(14.5)-10}" style="font-weight:700">Deja de pagar ManyChat</text>`;
+ svg.innerHTML=s};
+const ro=new ResizeObserver(draw);ro.observe(box);
+
+const X=[['Pausar el conjunto Wallet España','Marketing','147 € para 4 altas'],['Decidir si sigue Wallet (unos 100 €/día)','Marketing + dirección','0 depósitos y fuera del foco Business'],['Desatascar la revisión de tiendas','Operaciones','118 en cola, 74 h de media'],['Puente de AutoDM a Kunfupay: aviso tras instalar y correos','Producto + Marketing','0 de 91 pasan'],['UTM en el enlace de ManyChat de Follow Me Ads','Marketing','hoy no se puede medir'],['Eventos de progreso de la VSL y guardar segundos vistos','Desarrollo','hoy solo se mide el play'],['VSL como anuncio de retargeting','Marketing','curva de retención sin desarrollo'],['Revisar shopApproved y la fecha de KYC','Desarrollo','datos que no cuadran']];
+document.getElementById('next').innerHTML=`<tr><th>Qué</th><th>Quién</th><th>Por qué</th></tr>`+X.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+}
+</script>
