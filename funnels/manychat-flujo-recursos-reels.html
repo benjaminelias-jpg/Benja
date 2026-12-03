@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ManyChat · Recursos de reels</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#121316);--dot:light-dark(#d3d6db,#26292e);--card:light-dark(#fff,#1c1e22);--ink:light-dark(#121316,#eef0f2);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#d9dce0,#30333a);--acc:#ff4f00;--ig:#e1306c;
+--h-trig:light-dark(#e9eaec,#2a2d32);--h-cond:light-dark(#b9eef0,#1f4a4d);--h-msg:light-dark(#fff,#1c1e22);--h-act:light-dark(#ffe58f,#5a4a14);--h-del:light-dark(#ffd3d3,#5a2626);--h-flow:light-dark(#e3d8ff,#3b2d63);--h-note:light-dark(#fff,#1c1e22);
+--bub:light-dark(#f1f2f4,#26292e);--btn:light-dark(#fff,#2a2d32);--red:light-dark(#e5484d,#ff6b70);--vio:light-dark(#7c3aed,#b18cff);--grn:light-dark(#0b7a43,#3ccf87)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Geist,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+body.moving{user-select:none;-webkit-user-select:none}
+header{padding:12px max(2vw,16px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border-bottom:1px solid var(--line);background:var(--card);z-index:5}
+header h1{font-size:19px;margin:0;letter-spacing:-.01em}
+header .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mute)}
+header .leg span{display:inline-flex;align-items:center;gap:6px}
+header .leg i{display:inline-block;width:22px;height:0;border-top:2px solid var(--ink)}
+header .leg i.r{border-top-color:var(--red)}
+header .leg i.v{border-top:2px dashed var(--vio)}
+.tools{margin-left:auto;display:flex;gap:6px}
+.tools button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-width:38px;height:36px;cursor:pointer;padding:0 10px}
+main{flex:1;display:flex;min-height:0}
+#vp{flex:1;overflow:hidden;position:relative;touch-action:none;overscroll-behavior:contain;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:22px 22px;cursor:grab}
+#vp.drag{cursor:grabbing}
+#board{position:absolute;left:0;top:0;width:10px;height:10px;transform-origin:0 0;will-change:transform}
+svg#wires{position:absolute;left:0;top:0;width:10px;height:10px;pointer-events:none;overflow:visible}
+.node{position:absolute;width:270px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer;touch-action:none;overflow:hidden;transition:box-shadow .15s,border-color .15s}
+.node:hover,.node.sel{border-color:var(--ink)}
+.node.dragging{cursor:grabbing;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:3;transition:none}
+.hd{padding:7px 11px;font-size:12.5px;font-weight:500;display:flex;flex-wrap:wrap;gap:2px 7px;align-items:center;border-bottom:1px solid var(--line)}
+.hd .k{font-size:11px;opacity:.75;font-weight:400}
+.bd{padding:9px 11px;display:flex;flex-direction:column;gap:6px}
+.t-trig .hd{background:var(--h-trig)}.t-cond .hd{background:var(--h-cond)}.t-msg .hd{background:var(--h-msg)}.t-act .hd{background:var(--h-act)}.t-del .hd{background:var(--h-del)}.t-flow .hd{background:var(--h-flow)}.t-note .hd{background:var(--h-note)}
+.ig{width:16px;height:16px;border-radius:5px;background:linear-gradient(135deg,#feda75,#d62976 55%,#4f5bd5);flex:none}
+.bub{background:var(--bub);border-radius:10px;padding:7px 9px;font-size:13px;white-space:pre-line}
+.aud{background:var(--bub);border-radius:10px;padding:7px 9px;font-size:12.5px;display:flex;gap:6px;align-items:center}
+.aud b{font-weight:500}
+.gif{background:var(--bub);border-radius:10px;padding:7px 9px;font-size:12.5px;color:var(--mute)}
+.btn{border:1px solid var(--line);background:var(--btn);border-radius:8px;padding:6px 9px;font-size:13px;text-align:center;font-weight:500}
+.btn.url::after{content:" ↗";color:var(--mute);font-weight:400}
+.qrs{display:flex;flex-wrap:wrap;gap:5px}
+.qr{border:1px solid var(--vio);color:var(--vio);border-radius:20px;padding:3px 9px;font-size:12px}
+.wait{border:1px dashed var(--vio);border-radius:8px;padding:5px 9px;font-size:12px;color:var(--vio)}
+.nr{font-size:12px;color:var(--red)}
+.ln{font-size:12.5px;padding:4px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.ln:first-child{border-top:0;padding-top:0}
+.ln b{font-weight:500}
+.br{font-size:12.5px;padding:5px 8px;border-radius:7px;background:var(--bub);display:flex;gap:6px}
+.br em{font-style:normal;color:var(--mute);flex:none}
+.t-note{width:420px}
+.t-note .bd{font-size:13px}
+.t-note ul,.t-note ol{margin:0;padding-left:18px}
+.t-note li{margin:3px 0}
+.t-note table{border-collapse:collapse;width:100%;font-size:12.5px}
+.t-note td,.t-note th{border-bottom:1px solid var(--line);padding:4px 4px;text-align:left;vertical-align:top}
+.t-note th{color:var(--mute);font-weight:500}
+.new{color:var(--acc);font-weight:500}
+.wl{font:500 11.5px Geist,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.wl.r{fill:var(--red)}.wl.v{fill:var(--vio)}
+.ft{font:700 15px Geist,system-ui,sans-serif;fill:var(--ink)}
+.fs{font:400 12.5px Geist,system-ui,sans-serif;fill:var(--mute)}
+aside{width:min(460px,92vw);border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:16px 18px;display:none}
+aside.open{display:block}
+aside h2{font-size:18px;margin:0 0 8px;padding-right:40px}
+aside h4{margin:14px 0 4px;font-size:14px}
+aside ol,aside ul{padding-left:20px;margin:6px 0}
+aside li{margin:4px 0}
+aside code{font:12.5px ui-monospace,Menlo,monospace;background:var(--bub);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+aside .x{float:right;font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;width:34px;height:34px;cursor:pointer}
+aside .prev{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+.note{font-size:12.5px;color:var(--mute)}
+@media(max-width:700px){aside.open{position:fixed;inset:auto 0 0 0;width:100%;height:62vh;border-left:0;border-top:1px solid var(--line);z-index:10}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ManyChat · Recursos de reels («Comenta X y te lo mando»)</h1>
+  <div class="leg">
+    <span><i></i>Siguiente paso</span>
+    <span><i class="r"></i>Si no responde</span>
+    <span><i class="v"></i>Ir a otro flujo</span>
+    <span>Clic: cómo montarlo · Arrastra los bloques · Dos dedos: moverte · Pellizca: zoom · %: verlo entero · ↺: posiciones originales</span>
+  </div>
+  <div class="tools"><button id="zo" aria-label="Alejar">−</button><button id="zr" title="Ver todo">100 %</button><button id="zi" aria-label="Acercar">+</button><button id="rs" title="Volver a las posiciones originales">↺</button></div>
+</header>
+<main>
+<div id="vp"><div id="board"><svg id="wires"></svg></div></div>
+<aside id="det"></aside>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TT={trig:'⚡ Cuando…',cond:'⑂ Condición',msg:'Enviar mensaje',act:'⚙︎ Acciones',del:'⏱ Pausa inteligente',flow:'↪ Iniciar otro flujo',note:''};
+// b = cuerpo: ['t',texto] ['a',audio] ['g',gif] ['b',botón] ['u',botón con enlace] ['q',[respuestas rápidas]] ['w'] esperar texto ['n',texto] si no responde ['l',línea] ['r',rama,detalle]
+const N=[
+ // ── Flujo 1 · uno por reel
+ {id:'t1',g:'f1',x:0,y:60,k:'trig',h:'Reel «GUIA» (ejemplo)',b:[['l','<b>El contacto comenta</b> en el reel la palabra GUIA'],['l','<b>O envía un mensaje</b> que contiene GUIA'],['l','<b>Respuesta pública</b> (al azar): «¡Te lo mando por DM! 📩» · «Revisa tus mensajes 💜» · «Enviado 🙌»']]},
+ {id:'o1',g:'f1',x:330,y:40,k:'msg',h:'Apertura',b:[['t','¡Hola {{first name}}! 🙌\nAquí tienes lo que pediste. Pulsa abajo y te lo paso por aquí 👇'],['b','¡Lo quiero! 🎁']]},
+ {id:'a1',g:'f1',x:660,y:40,k:'act',h:'Datos del recurso',b:[['l','Set <b>Recurso_Nombre</b> = Guía para cobrar a LATAM'],['l','Set <b>Recurso_Link</b> = https://…/guia?utm_source=instagram&utm_medium=manychat&utm_campaign=reel_recursos&utm_content=guia'],['l','Add tag <b>Inbound_Reel_20261203_Guia</b>'],['l','Set <b>Fuente</b> = Reel <span class="note">(solo si está vacío)</span>'],['l','<b>Recursos_Pedidos</b> +1']]},
+ {id:'g1',g:'f1',x:990,y:80,k:'flow',h:'',b:[['l','<b>Router de preguntas</b> (flujo 2)']]},
+ // ── Flujo 2 · router compartido
+ {id:'c0',g:'f2',x:0,y:640,k:'cond',h:'¿Qué sabemos ya?',b:[['r','1','tiene tag Pausa'],['r','2','Cliente_Kunfupay es Yes'],['r','3','Factura está vacío'],['r','4','Negocio_Digital está vacío'],['r','5','Negocio_Digital Yes + Factura Yes + Facturación vacío'],['r','6','Factura Yes + Cliente_Kunfupay vacío'],['r','—','ninguna: ya lo sabemos todo']]},
+ {id:'q1',g:'f2',x:380,y:420,k:'msg',h:'Pregunta 1 · ¿vende?',b:[['t','Antes de pasártelo, una pregunta rápida para saber qué contarte 👇'],['t','¿Ya vendes algo con tu negocio?'],['b','Sí, ya vendo'],['b','Todavía no'],['b','Ya uso Kunfupay'],['w'],['n','Si no responde en 15 min → recurso igual']]},
+ {id:'q2',g:'f2',x:380,y:780,k:'msg',h:'Pregunta 2 · ¿qué vende?',b:[['t','¡Genial! 🙌 ¿Y qué vendes (o te gustaría vender)?'],['q',['Cursos o formación','Mentorías o coaching','Comunidad o membresía','Software','Servicios o agencia','Producto físico']],['w'],['n','Si no responde en 15 min → recurso igual']]},
+ {id:'q3',g:'f2',x:380,y:1130,k:'msg',h:'Pregunta 3 · ¿cuánto factura?',b:[['t','Última cosa y te lo paso 😉\n¿Cuánto facturas más o menos al mes?'],['b','Menos de 5.000 €'],['b','5.000 – 20.000 €'],['b','Más de 20.000 €'],['w'],['n','Si no responde en 15 min → recurso igual']]},
+ {id:'q4',g:'f2',x:380,y:1470,k:'msg',h:'Pregunta 4 · ¿ya es cliente?',b:[['t','Por cierto, ¿ya cobras con Kunfupay?'],['b','Sí'],['b','Todavía no'],['w'],['n','Si no responde en 15 min → recurso igual']]},
+ {id:'aq1',g:'f2',x:760,y:440,k:'act',h:'Respuesta 1',b:[['l','Sí, ya vendo → Set <b>Factura</b> = Yes'],['l','Todavía no → Set <b>Factura</b> = No'],['l','Ya uso Kunfupay → Set <b class="new">Cliente_Kunfupay</b> = Yes'],['l','<span class="note">Una acción por botón</span>']]},
+ {id:'aq2',g:'f2',x:760,y:780,k:'act',h:'Respuesta 2',b:[['l','Cursos → Negocio_Digital Yes + tag <b>Cursos o formación</b>'],['l','Mentorías → Negocio_Digital Yes + tag <b>Mentorías, coaching</b>'],['l','Comunidad → Negocio_Digital Yes + tag <b>Comunidad o membresía</b>'],['l','Software → Negocio_Digital Yes + tag <b class="new">Software o SaaS</b>'],['l','Servicios → Negocio_Digital Yes + tag <b class="new">Servicios o agencia</b>'],['l','Producto físico → Set <b>Negocio_Digital</b> = No']]},
+ {id:'aq3',g:'f2',x:760,y:1150,k:'act',h:'Respuesta 3',b:[['l','Menos de 5.000 € → <b>Facturación</b> = 5000'],['l','5.000 – 20.000 € → <b>Facturación</b> = 10000'],['l','Más de 20.000 € → <b>Facturación</b> = 20000'],['l','Add tag <b>Lead_Cualificado</b>']]},
+ {id:'aq4',g:'f2',x:760,y:1480,k:'act',h:'Respuesta 4',b:[['l','Sí → Set <b class="new">Cliente_Kunfupay</b> = Yes'],['l','Todavía no → Set <b class="new">Cliente_Kunfupay</b> = No']]},
+ {id:'atx',g:'f2',x:760,y:1700,k:'act',h:'Escribió en vez de pulsar',b:[['l','Set <b class="new">Respuesta_libre</b> = última respuesta de texto'],['l','Add tag <b class="new">Revisar_humano</b>'],['l','<span class="note">La pregunta sigue pendiente</span>']]},
+ {id:'nr',g:'f2',x:760,y:1890,k:'del',h:'15 minutos',b:[['l','Wait for <b>15 minutes</b> and then continue'],['l','<span class="note">No retenemos el recurso: la pregunta queda para el próximo reel</span>']]},
+ {id:'g2',g:'f2',x:1140,y:1040,k:'flow',h:'',b:[['l','<b>Entrega y siguiente paso</b> (flujo 3)']]},
+ // ── Flujo 3 · entrega compartida
+ {id:'d1',g:'f3',x:1560,y:420,k:'del',h:'20 segundos',b:[['l','Wait for <b>20 seconds</b> and then continue']]},
+ {id:'e1',g:'f3',x:1880,y:380,k:'msg',h:'Entrega',b:[['t','¡Aquí lo tienes, {{first name}}! 👇'],['u','{{Recurso_Nombre}}'],['a','Recurso.m4a','10–15 s: «te lo dejo aquí, míratelo con calma y me cuentas» [grabar]']]},
+ {id:'ae',g:'f3',x:2210,y:420,k:'act',h:'Entregado',b:[['l','Add tag <b class="new">Recurso_entregado</b>'],['l','<b class="new">Recursos_Recibidos</b> +1']]},
+ {id:'cp',g:'f3',x:2530,y:400,k:'cond',h:'¿Seguimos?',b:[['r','1','tiene tag Pausa → fin'],['r','2','Cliente_Kunfupay es Yes'],['r','—','resto']]},
+ {id:'mc',g:'f3',x:2860,y:200,k:'msg',h:'Ya es cliente',b:[['t','Si necesitas algo con tu cuenta o tu tienda, escríbeme por aquí y lo vemos 💜']]},
+ {id:'d2',g:'f3',x:2860,y:560,k:'del',h:'2 horas',b:[['l','Wait for <b>2 hours</b> and then continue'],['l','<span class="note">Como tu flujo: deja respirar antes de abrir conversación</span>']]},
+ {id:'ck',g:'f3',x:3180,y:520,k:'msg',h:'¿Lo pudo ver?',b:[['t','¿Pudiste verlo? 👀'],['b','Sí, me sirvió 🙌'],['b','Aún no'],['n','Si no responde → fin (no insistimos)']]},
+ {id:'ma',g:'f3',x:3500,y:300,k:'msg',h:'Aún no',b:[['t','Sin prisa 💜 Ahí lo tienes cuando quieras.']]},
+ {id:'cf',g:'f3',x:3500,y:600,k:'cond',h:'Perfil',b:[['r','A','Negocio_Digital Yes + Factura Yes + Facturación ≥ 10000'],['r','B','Negocio_Digital Yes + Factura Yes'],['r','C','Factura No'],['r','D','Negocio_Digital No'],['r','—','sin datos → fin (pregunta pendiente)']]},
+ {id:'xa',g:'f3',x:3840,y:380,k:'msg',h:'A · cualificado alto',b:[['t','¡Perfecto! Te paso el contacto de un compañero para que te ayude a aplicarlo en tu negocio 🙌'],['a','Formulario lleno.m4a','el mismo audio de tu flujo de DM'],['t','Haz clic aquí y escríbele por WhatsApp'],['u','Hablar con Taiab']]},
+ {id:'xaa',g:'f3',x:4170,y:420,k:'act',h:'Paso a ventas',b:[['l','Add tag <b>Lead_Cualificado</b>'],['l','Add tag <b>Pausa</b>']]},
+ {id:'xad',g:'f3',x:4490,y:420,k:'del',h:'2 días',b:[['l','Wait for <b>2 days</b> and then continue']]},
+ {id:'xar',g:'f3',x:4810,y:420,k:'act',h:'Fin de la pausa',b:[['l','Remove tag <b>Pausa</b>']]},
+ {id:'xb',g:'f3',x:3840,y:760,k:'msg',h:'B · cualificado',b:[['t','Si quieres aplicarlo ya: con Kunfupay tus alumnos te pagan con el método de su país, y la factura de cada venta se la hacemos nosotros.'],['t','Crea tu cuenta y pide tu tienda en 2 minutos 👇'],['u','Crear mi cuenta']]},
+ {id:'xba',g:'f3',x:4170,y:800,k:'act',h:'CTA registro',b:[['l','Add tag <b class="new">CTA_Registro</b>'],['l','<span class="note">El botón abre {{Registro_Link}}</span>']]},
+ {id:'xc',g:'f3',x:3840,y:1060,k:'msg',h:'C · aún no vende',b:[['t','Cuando empieces a vender, aquí estamos 💜 Si quieres, ya puedes crear tu cuenta gratis y tener todo listo para tu primer cobro.'],['u','Crear mi cuenta']]},
+ {id:'xd',g:'f3',x:3840,y:1300,k:'msg',h:'D · producto físico',b:[['a','Descalificados.m4a','el mismo audio de tu flujo de DM'],['t','Si quieres puedes registrarte en Kunfupay, ¡tenemos muchas herramientas gratuitas para emprendedores!'],['u','¡CLARO!']]},
+ // ── Notas
+ {id:'nreg',g:'',x:1560,y:1720,k:'note',h:'📏 Reglas del sistema',b:[['l','<ol><li><b>Una sola pregunta</b> antes de cada recurso. Nunca dos.</li><li><b>Nunca se repite</b>: el router salta lo que ya sabemos, con los mismos campos que tu flujo de DM.</li><li><b>Orden</b>: ¿vende? → ¿qué vende? → ¿cuánto factura? → ¿ya usa Kunfupay?</li><li><b>No se retiene el recurso</b>: si no responde en 15 min, se lo damos igual y la pregunta queda para el siguiente reel.</li><li><b>Pausas de 20–40 s</b> entre mensajes, como en tu flujo: se nota humano.</li><li><b>Ventana de 24 h</b> de Instagram: ninguna pausa con mensaje después pasa de 23 h.</li><li><b>Tag Pausa</b> = una persona está hablando con él: solo entrega, sin preguntas ni CTA.</li><li><b>Audios</b> donde ya los usas: paso a ventas y descalificados; uno nuevo y corto en la entrega.</li></ol>']]},
+ {id:'nnew',g:'',x:2060,y:1720,k:'note',h:'➕ Para cada reel nuevo',b:[['l','<ol><li>Duplica el <b>flujo 1</b> (no los otros dos).</li><li>Cambia la palabra clave del disparador.</li><li>Cambia <b>Recurso_Nombre</b> y <b>Recurso_Link</b> (con utm_content del recurso).</li><li>Cambia el tag: <b>Inbound_Reel_AAAAMMDD_Tema</b>.</li></ol><p class="note">Los flujos 2 y 3 son compartidos: cualquier cambio en una pregunta vale para todos los reels a la vez.</p>']]},
+ {id:'ndm',g:'',x:2560,y:1720,k:'note',h:'🔁 Cambios para tu flujo de DM',b:[['l','<ul><li>Añade el botón <b>«Ya uso Kunfupay»</b> en el primer mensaje → <b>Cliente_Kunfupay</b> = Yes.</li><li>Usa las etiquetas nuevas <b>Software o SaaS</b> y <b>Servicios o agencia</b> (agencia, UGC y freelance cuentan como negocio digital).</li><li>Facturación: hoy los botones van de «menos de 5.000» a «10.000 – 20.000» y dejan fuera 5.000–10.000. Usa <b>5.000 – 20.000 €</b> → 10000.</li><li>Si el contacto ya respondió aquí, tu flujo de DM tampoco le repetirá nada: comparten campos.</li></ul>']]},
+ {id:'ncam',g:'',x:0,y:2240,k:'note',w:1100,h:'🗂️ Campos y etiquetas',b:[['l','<table><tr><th>Nombre</th><th>Tipo</th><th>Valores</th><th>Estado</th></tr><tr><td>Negocio_Digital</td><td>Campo</td><td>Yes / No</td><td>ya existe</td></tr><tr><td>Factura</td><td>Campo</td><td>Yes / No</td><td>ya existe</td></tr><tr><td>Facturación</td><td>Campo número</td><td>5000 / 10000 / 20000</td><td>ya existe</td></tr><tr><td>Cursos o formación · Mentorías, coaching · Comunidad o membresía · Lead_Cualificado · Seguimiento · Pausa</td><td>Tags</td><td>—</td><td>ya existen</td></tr><tr><td class="new">Cliente_Kunfupay</td><td>Campo</td><td>Yes / No</td><td class="new">crear</td></tr><tr><td class="new">Recurso_Nombre · Recurso_Link</td><td>Campos texto</td><td>el último recurso pedido</td><td class="new">crear</td></tr><tr><td class="new">Recursos_Pedidos · Recursos_Recibidos</td><td>Campos número</td><td>contador</td><td class="new">crear</td></tr><tr><td class="new">Respuesta_libre · Fuente</td><td>Campos texto</td><td>lo que escribió · Reel / DM</td><td class="new">crear</td></tr><tr><td class="new">Registro_Link</td><td>Campo de bot</td><td>tu enlace de registro con utm_medium=manychat&utm_campaign=reel_recursos</td><td class="new">crear</td></tr><tr><td class="new">Software o SaaS · Servicios o agencia · Recurso_entregado · CTA_Registro · Revisar_humano · Inbound_Reel_…</td><td>Tags</td><td>—</td><td class="new">crear</td></tr></table>']]},
+];
+const E=[
+ ['t1','o1'],['o1','a1','pulsa ¡Lo quiero!'],['a1','g1'],['g1','c0','',2],
+ ['c0','g2','1 · Pausa / 2 · cliente / ya lo sabemos todo'],['c0','q1','3'],['c0','q2','4'],['c0','q3','5'],['c0','q4','6'],
+ ['q1','aq1','cada botón'],['q2','aq2','cada respuesta'],['q3','aq3','cada botón'],['q4','aq4','cada botón'],
+ ['q1','atx','escribe texto'],['q2','atx'],['q3','atx'],['q4','atx'],
+ ['q1','nr','no responde',1],['q2','nr','',1],['q3','nr','',1],['q4','nr','',1],
+ ['aq1','g2'],['aq2','g2'],['aq3','g2'],['aq4','g2'],['atx','g2'],['nr','g2'],
+ ['g2','d1','',2],['d1','e1'],['e1','ae'],['ae','cp'],['cp','mc','2 · cliente'],['cp','d2','resto'],['d2','ck'],
+ ['ck','ma','Aún no'],['ck','cf','Sí, me sirvió'],
+ ['cf','xa','A'],['cf','xb','B'],['cf','xc','C'],['cf','xd','D'],
+ ['xa','xaa'],['xaa','xad'],['xad','xar'],['xb','xba']
+];
+const GR=[['f1','Flujo 1 · Recurso del reel','Uno por reel: solo cambia la palabra clave y el recurso'],['f2','Flujo 2 · Router de preguntas','Compartido: una pregunta, la primera que falte'],['f3','Flujo 3 · Entrega y siguiente paso','Compartido: entrega, comprueba y propone según el perfil']];
+
+const DET={
+ t1:['Disparador del reel',['Automation → New Automation → Instagram → «User comments on your Post or Reel».','Elige el reel concreto y en «Keywords» pon la palabra (GUIA). Marca «exact match» desactivado para aceptar «guia», «Guía»…','Activa «Reply publicly» y añade las 3 respuestas: ManyChat elige una al azar.','Añade un segundo disparador «User sends a message» con la misma palabra, para quien escribe por DM en vez de comentar.']],
+ o1:['Mensaje de apertura',['El primer mensaje a quien comenta es una respuesta privada: Instagram solo permite uno hasta que la persona contesta. Por eso lleva botón.','Al pulsar «¡Lo quiero!» se abre la conversación y ya podemos mandar el resto.','Si no pulsa, no se le manda nada más.']],
+ a1:['Acción con los datos del recurso',['Action → Set User Field: Recurso_Nombre y Recurso_Link.','Action → Add Tag: Inbound_Reel_AAAAMMDD_Tema (trazabilidad por reel).','Condition interna: si Fuente está vacío → Set Fuente = Reel.','Action → Increment Field: Recursos_Pedidos.']],
+ g1:['Ir al router',['Action → Start another flow → «Router de preguntas».','Así las preguntas viven en un solo sitio para todos los reels.']],
+ c0:['Condición con varias ramas',['Condition → añade las 6 condiciones en este orden, una por rama, como tu bloque «Condición».','ManyChat evalúa de arriba abajo y se queda con la primera que coincide.','«The contact doesn\'t match any» → Start another flow «Entrega».','Ojo con la rama 5: son dos condiciones en AND (Negocio_Digital is Yes AND Factura is Yes AND Facturación is not set).']],
+ q1:['Pregunta 1',['Send Message con 2 textos + 3 botones.','Activa «Wait for text from contact» (como en tu flujo) para quien escribe en vez de pulsar.','En «If contact has not responded» pon 15 minutos y conecta al bloque de pausa: le damos el recurso igual.','«Ya uso Kunfupay» es el atajo para detectar clientes sin preguntarlo aparte.']],
+ q2:['Pregunta 2',['Instagram solo permite 3 botones por mensaje; aquí van 6 opciones, así que usa «Quick replies» (hasta 13).','Cada respuesta rápida conecta con su acción en el bloque «Respuesta 2».','Agencia, freelance y UGC entran en «Servicios o agencia»: son negocio digital.']],
+ q3:['Pregunta 3',['Solo la ve quien vende algo digital y ya factura.','«Última cosa y te lo paso» baja la fricción, igual que tu «Esta es la última pregunta».','Las tres opciones cubren todo el rango, sin el hueco de 5.000–10.000 €.']],
+ q4:['Pregunta 4',['Solo aparece cuando ya sabemos todo lo demás de alguien que vende.','Sirve para no hacer ofertas de registro a quien ya es cliente.']],
+ atx:['Respuesta escrita',['Action → Set User Field: Respuesta_libre = «Last text input».','Add tag Revisar_humano: alguien del equipo lo lee en el Live Chat.','No se rellena el campo de la pregunta: se volverá a preguntar en el próximo recurso.']],
+ nr:['Si no responde',['Smart Delay de 15 minutos.','Después, Start another flow → «Entrega». Nunca le dejamos sin el recurso.']],
+ g2:['Ir a la entrega',['Action → Start another flow → «Entrega y siguiente paso».']],
+ e1:['Entrega del recurso',['Botón con URL dinámica: en el campo de enlace escribe {{Recurso_Link}} y como texto {{Recurso_Nombre}}.','El audio es opcional: 10–15 s grabados por ti, se nota que hay una persona detrás.']],
+ cp:['¿Seguimos?',['Si tiene tag Pausa, alguien está hablando con él: aquí termina.','Si es cliente, solo se le ofrece ayuda.']],
+ ck:['Comprobación a las 2 horas',['Abre conversación con una pregunta fácil, como pide el método: primero valor, luego el siguiente paso.','Si no responde, no hay más mensajes por este recurso.']],
+ cf:['Condición de perfil',['A: Negocio_Digital is Yes AND Factura is Yes AND Facturación greater or equal 10000.','B: Negocio_Digital is Yes AND Factura is Yes.','C: Factura is No.','D: Negocio_Digital is No.','Sin datos: fin. La pregunta que falte llegará con el próximo recurso.']],
+ xa:['Paso a ventas',['Mismo bloque que tu «Enviar mensaje #3»: texto, audio y botón a WhatsApp.','Después, tag Pausa durante 2 días para que ninguna automatización pise la conversación.']],
+ xb:['Registro self-service',['Botón con URL {{Registro_Link}}.','El enlace debe llevar utm_source=instagram, utm_medium=manychat, utm_campaign=reel_recursos y utm_content con el recurso, para medir altas por reel.']],
+ xc:['Aún no vende',['Mensaje corto, sin presión. Por ahora no se le dedica más seguimiento.']],
+ xd:['Producto físico',['El mismo audio y texto de tu flujo de DM para descalificados.']],
+};
+
+const board=document.getElementById('board'),svg=document.getElementById('wires'),det=document.getElementById('det');
+const byId={};N.forEach(n=>byId[n.id]=n);
+const HOME={};N.forEach(n=>HOME[n.id]=[n.x,n.y]);
+const KEY='kfp-manychat-reels-pos-v1';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const id in s)if(byId[id]){byId[id].x=s[id][0];byId[id].y=s[id][1]}}catch(e){}
+const save=()=>{try{const o={};N.forEach(n=>o[n.id]=[Math.round(n.x),Math.round(n.y)]);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+
+function body(b){return b.map(p=>{const[k,v,w]=p;
+ if(k==='t')return `<div class="bub">${esc(v)}</div>`;
+ if(k==='a')return `<div class="aud">🎙️ <b>${esc(v)}</b>${w?`<span class="note">${esc(w)}</span>`:''}</div>`;
+ if(k==='g')return `<div class="gif">GIF: ${esc(v)}</div>`;
+ if(k==='b')return `<div class="btn">${esc(v)}</div>`;
+ if(k==='u')return `<div class="btn url">${esc(v)}</div>`;
+ if(k==='q')return `<div class="qrs">${v.map(x=>`<span class="qr">${esc(x)}</span>`).join('')}</div>`;
+ if(k==='w')return `<div class="wait">Esperando texto del contacto…</div>`;
+ if(k==='n')return `<div class="nr">${esc(v)}</div>`;
+ if(k==='r')return `<div class="br"><em>${esc(v)}</em><span>${esc(w)}</span></div>`;
+ return `<div class="ln">${v}</div>`}).join('')}
+function card(n){const head=n.k==='msg'?`<span class="ig"></span>${esc(TT.msg)} <span class="k">· ${esc(n.h)}</span>`:n.k==='note'?esc(n.h):`${esc(TT[n.k])}${n.h?` <span class="k">· ${esc(n.h)}</span>`:''}`;return `<div class="hd">${head}</div><div class="bd">${body(n.b)}</div>`}
+N.forEach(n=>{const d=document.createElement('div');d.className='node t-'+n.k;d.id=n.id;d.style.left=n.x+'px';d.style.top=n.y+'px';if(n.w)d.style.width=n.w+'px';d.innerHTML=card(n);
+ d.addEventListener('click',()=>{if(suppress){suppress=false;return}open(n)});board.appendChild(d)});
+
+function open(n){document.querySelectorAll('.node').forEach(x=>x.classList.toggle('sel',x.id===n.id));
+ det.classList.add('open');const d=DET[n.id];
+ const inn=E.filter(e=>e[1]===n.id).map(e=>esc(byId[e[0]].h||TT[byId[e[0]].k])+(e[2]?` <span class="note">(${esc(e[2])})</span>`:''));
+ const out=E.filter(e=>e[0]===n.id).map(e=>esc(byId[e[1]].h||TT[byId[e[1]].k])+(e[2]?` <span class="note">(${esc(e[2])})</span>`:''));
+ det.innerHTML=`<button class="x" aria-label="Cerrar">×</button><h2>${esc(d?d[0]:(n.h||TT[n.k]))}</h2>`+(n.k!=='note'?`<div class="prev node t-${n.k}" style="position:static;width:auto;cursor:default">${card(n)}</div>`:'')+(d?`<h4>Cómo montarlo en ManyChat</h4><ol>${d[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'')+`${inn.length?`<p><b>Llega desde</b>: ${inn.join(' · ')}</p>`:''}${out.length?`<p><b>Sigue hacia</b>: ${out.join(' · ')}</p>`:''}`;
+ det.querySelector('.x').onclick=()=>{det.classList.remove('open');document.querySelectorAll('.node').forEach(x=>x.classList.remove('sel'))}}
+
+function box(id){const e=document.getElementById(id);return{x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}}
+const COL=['var(--ink)','var(--red)','var(--vio)'],CLS=['','r','v'],DASH=['','','6 5'];
+function draw(){let s=`<defs>${COL.map((c,i)=>`<marker id="mk${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
+ GR.forEach(([g,t,sub])=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;N.filter(n=>n.g===g).forEach(n=>{const b=box(n.id);x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.h)});
+  const p=26;s+=`<rect x="${x0-p}" y="${y0-p-44}" width="${x1-x0+2*p}" height="${y1-y0+2*p+44}" rx="18" fill="color-mix(in srgb,var(--card) 55%,transparent)" stroke="var(--line)" stroke-dasharray="4 4"/><text class="ft" x="${x0-p+16}" y="${y0-p-20}">${esc(t)}</text><text class="fs" x="${x0-p+16}" y="${y0-p-4}">${esc(sub)}</text>`});
+ E.forEach(([a,b,lab,t=0])=>{const A=box(a),B=box(b);const ac={x:A.x+A.w/2,y:A.y+A.h/2},bc={x:B.x+B.w/2,y:B.y+B.h/2};
+  let p1,p2;
+  if(Math.abs(bc.x-ac.x)>Math.abs(bc.y-ac.y)*0.6){const dir=bc.x>ac.x?1:-1;p1={x:dir>0?A.x+A.w:A.x,y:ac.y};p2={x:dir>0?B.x:B.x+B.w,y:bc.y}}
+  else{const dir=bc.y>ac.y?1:-1;p1={x:ac.x,y:dir>0?A.y+A.h:A.y};p2={x:bc.x,y:dir>0?B.y:B.y+B.h}}
+  const mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;const horiz=Math.abs(p2.x-p1.x)>Math.abs(p2.y-p1.y);
+  const path=horiz?`M${p1.x},${p1.y} C${mx},${p1.y} ${mx},${p2.y} ${p2.x},${p2.y}`:`M${p1.x},${p1.y} C${p1.x},${my} ${p2.x},${my} ${p2.x},${p2.y}`;
+  s+=`<path d="${path}" fill="none" stroke="${COL[t]}" stroke-width="1.8" ${DASH[t]?`stroke-dasharray="${DASH[t]}"`:''} marker-end="url(#mk${t})" opacity=".8"/>`;
+  if(lab)s+=`<text class="wl ${CLS[t]}" x="${mx}" y="${my-6}" text-anchor="middle">${esc(lab)}</text>`});
+ svg.innerHTML=s}
+let raf=0;const redraw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+
+// lienzo infinito
+let z=1,tx=24,ty=24,suppress=false;const vp=document.getElementById('vp'),zr=document.getElementById('zr');
+const apply=()=>{board.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;vp.style.backgroundSize=`${22*z}px ${22*z}px`;vp.style.backgroundPosition=`${tx}px ${ty}px`;zr.textContent=Math.round(z*100)+' %'};
+const clampZ=v=>Math.min(2.5,Math.max(.08,v));
+const zoomAt=(nz,cx,cy)=>{const r=vp.getBoundingClientRect(),ox=cx-r.left,oy=cy-r.top,px=(ox-tx)/z,py=(oy-ty)/z;z=clampZ(nz);tx=ox-px*z;ty=oy-py*z;apply()};
+const center=()=>{const r=vp.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+document.getElementById('zi').onclick=()=>zoomAt(z*1.2,...center());document.getElementById('zo').onclick=()=>zoomAt(z/1.2,...center());
+function fit(){const r=vp.getBoundingClientRect();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;N.forEach(n=>{const b=box(n.id);x0=Math.min(x0,b.x);y0=Math.min(y0,b.y-80);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.h)});
+ const pad=30;z=clampZ(Math.min((r.width-2*pad)/(x1-x0),(r.height-2*pad)/(y1-y0)));tx=(r.width-(x1-x0)*z)/2-x0*z;ty=(r.height-(y1-y0)*z)/2-y0*z;apply()}
+zr.onclick=fit;
+document.getElementById('rs').onclick=()=>{N.forEach(n=>{[n.x,n.y]=HOME[n.id];const d=document.getElementById(n.id);d.style.left=n.x+'px';d.style.top=n.y+'px'});try{localStorage.removeItem(KEY)}catch(e){}draw();fit()};
+draw();fit();
+addEventListener('load',()=>{draw()});document.fonts&&document.fonts.ready.then(draw);
+vp.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){zoomAt(z*Math.exp(-e.deltaY*0.006),e.clientX,e.clientY)}else{const k=e.deltaMode===1?16:1;tx-=e.deltaX*k;ty-=e.deltaY*k;apply()}},{passive:false});
+let gz=1;vp.addEventListener('gesturestart',e=>{e.preventDefault();gz=z});
+vp.addEventListener('gesturechange',e=>{e.preventDefault();zoomAt(gz*e.scale,e.clientX,e.clientY)});
+vp.addEventListener('gestureend',e=>e.preventDefault());
+const pts=new Map();let dr=null,pinch=null,nd=null;
+vp.addEventListener('pointerdown',e=>{if(e.button>0)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pts.size===2){const [a,b]=[...pts.values()],r=vp.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z,px:(mx-tx)/z,py:(my-ty)/z};dr=null;if(nd){nd.el.classList.remove('dragging');nd=null}vp.classList.remove('drag');return}
+ const el=e.target.closest('.node');
+ if(el){const n=byId[el.id];nd={el,n,sx:e.clientX,sy:e.clientY,ox:n.x,oy:n.y,moved:false};return}
+ dr={x:e.clientX,y:e.clientY,tx,ty};vp.classList.add('drag')});
+addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&pts.size===2){const [a,b]=[...pts.values()],r=vp.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
+  z=clampZ(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);tx=mx-pinch.px*z;ty=my-pinch.py*z;apply();return}
+ if(nd){const dx=e.clientX-nd.sx,dy=e.clientY-nd.sy;if(!nd.moved&&Math.hypot(dx,dy)<5)return;
+  if(!nd.moved){nd.moved=true;nd.el.classList.add('dragging');document.body.classList.add('moving')}
+  nd.n.x=nd.ox+dx/z;nd.n.y=nd.oy+dy/z;nd.el.style.left=nd.n.x+'px';nd.el.style.top=nd.n.y+'px';redraw();return}
+ if(!dr)return;tx=dr.tx+(e.clientX-dr.x);ty=dr.ty+(e.clientY-dr.y);apply()});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+ if(nd){if(nd.moved){suppress=true;setTimeout(()=>suppress=false,0);nd.el.classList.remove('dragging');document.body.classList.remove('moving');save();draw()}nd=null}
+ dr=null;vp.classList.remove('drag')};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+}
+</script>
+</body>
+</html>
