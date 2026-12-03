@@ -82,7 +82,7 @@ aside .x{float:right;font:inherit;border:1px solid var(--line);background:#fff;b
 </head>
 <body>
 <header>
-  <h1>ManyChat · Recursos de reels</h1>
+  <h1>ManyChat · Recursos de reels («Comenta X»)</h1>
   <div class="tabs" id="tabs"></div>
   <div class="tools"><button id="zo" aria-label="Alejar">−</button><button id="zr" title="Ver todo">100 %</button><button id="zi" aria-label="Acercar">+</button><button id="rs" title="Posiciones originales">↺</button></div>
 </header>
@@ -97,91 +97,83 @@ aside .x{float:right;font:inherit;border:1px solid var(--line);background:#fff;b
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Tipos: trig, msg, act, del, cond. Filas: ['txt',t] ['aud',archivo,nota] ['btn',texto,puerto] ['url',texto] ['qr',texto,puerto] ['wait'] ['ln',acción,valor] ['c',condición,puerto] ['cn',puerto] ['tc',título,detalle]
 // Pie (ft): next = Next Step, reply = Action on reply, nr = If contact has not responded, then = Then
-const F={
- f1:{tab:'1 · Reel (uno por reel)',desc:'<b>Un flujo por reel.</b> Para un reel nuevo, duplica este flujo y cambia la palabra clave, el recurso y el tag. Las preguntas y la entrega están en los flujos 2 y 3, compartidos por todos los reels.',
-  nodes:[
-   {id:'w',k:'trig',x:0,y:120,n:'When…',rows:[['tc','User comments on your Post or Reel','Reel «GUIA» · Keyword: GUIA · Respuesta pública: ON («¡Te lo mando por DM! 📩» / «Revisa tus mensajes 💜» / «Enviado 🙌»)'],['tc','User sends a message','Message contains: GUIA']],ft:['then']},
-   {id:'m1',k:'msg',x:330,y:110,n:'Enviar mensaje #1',rows:[['txt','¡Hola {{first name}}! 🙌\nAquí tienes lo que pediste. Pulsa abajo y te lo paso por aquí 👇'],['btn','¡Lo quiero! 🎁','b1']]},
-   {id:'a1',k:'act',x:650,y:90,n:'Acciones #1',rows:[['ln','Set User Field','Recurso_Nombre to Guía para cobrar a LATAM'],['ln','Set User Field','Recurso_Link to https://…/guia?utm_source=instagram&utm_medium=manychat&utm_campaign=reel_recursos&utm_content=guia'],['ln','Add Tag','Inbound_Reel_20261203_Guia'],['ln','Set User Field','Fuente to Reel (solo si está vacío)'],['ln','Increment Field','Recursos_Pedidos +1'],['ln','Start Flow','2 · Router de preguntas']]},
-  ],
-  edges:[['w','then','m1'],['m1','b1','a1']]},
- f2:{tab:'2 · Router de preguntas',desc:'<b>Una sola pregunta antes del recurso, la primera que falte.</b> La condición mira los campos que ya tienes (los mismos de tu flujo de DM) y nunca repite una pregunta respondida. Si no contesta en 15 min, recibe el recurso igual.',
-  nodes:[
-   {id:'c1',k:'cond',x:0,y:560,n:'Condición #1',rows:[['c','Tag Pausa is set','p1'],['c','Cliente_Kunfupay is Yes','p2'],['c','Factura is not set','p3'],['c','Negocio_Digital is not set','p4'],['c','Negocio_Digital is Yes and Factura is Yes and Facturación is not set','p5'],['c','Factura is Yes and Cliente_Kunfupay is not set','p6'],['cn','p7']]},
-   {id:'q1',k:'msg',x:360,y:0,n:'Enviar mensaje #1',rows:[['txt','Antes de pasártelo, una pregunta rápida para saber qué contarte 👇'],['txt','¿Ya vendes algo con tu negocio?'],['btn','Sí, ya vendo','s'],['btn','Todavía no','n'],['btn','Ya uso Kunfupay','k'],['wait']],ft:['reply','nr']},
-   {id:'a11',k:'act',x:720,y:0,n:'Acciones #1',rows:[['ln','Set User Field','Factura to Yes'],['ln','Start Flow','3 · Entrega']]},
-   {id:'a12',k:'act',x:720,y:130,n:'Acciones #2',rows:[['ln','Set User Field','Factura to No'],['ln','Start Flow','3 · Entrega']]},
-   {id:'a13',k:'act',x:720,y:260,n:'Acciones #3',rows:[['ln','Set User Field','Cliente_Kunfupay to Yes'],['ln','Start Flow','3 · Entrega']]},
-   {id:'q2',k:'msg',x:360,y:440,n:'Enviar mensaje #2',rows:[['txt','¡Genial! 🙌 ¿Y qué vendes (o te gustaría vender)?'],['qr','Cursos o formación','r1'],['qr','Mentorías o coaching','r2'],['qr','Comunidad o membresía','r3'],['qr','Software','r4'],['qr','Servicios o agencia','r5'],['qr','Producto físico','r6'],['wait']],ft:['reply','nr']},
-   {id:'a21',k:'act',x:720,y:420,n:'Acciones #4',rows:[['ln','Set User Field','Negocio_Digital to Yes'],['ln','Add Tag','Cursos o formación'],['ln','Start Flow','3 · Entrega']]},
-   {id:'a22',k:'act',x:720,y:580,n:'Acciones #5',rows:[['ln','Set User Field','Negocio_Digital to Yes'],['ln','Add Tag','Mentorías, coaching'],['ln','Start Flow','3 · Entrega']]},
-   {id:'a23',k:'act',x:720,y:740,n:'Acciones #6',rows:[['ln','Set User Field','Negocio_Digital to Yes'],['ln','Add Tag','Comunidad o membresía'],['ln','Start Flow','3 · Entrega']]},
-   {id:'a24',k:'act',x:720,y:900,n:'Acciones #7',rows:[['ln','Set User Field','Negocio_Digital to Yes'],['ln','Add Tag','Software o SaaS'],['ln','Start Flow','3 · Entrega']]},
-   {id:'a25',k:'act',x:720,y:1060,n:'Acciones #8',rows:[['ln','Set User Field','Negocio_Digital to Yes'],['ln','Add Tag','Servicios o agencia'],['ln','Start Flow','3 · Entrega']]},
-   {id:'a26',k:'act',x:720,y:1220,n:'Acciones #9',rows:[['ln','Set User Field','Negocio_Digital to No'],['ln','Start Flow','3 · Entrega']]},
-   {id:'q3',k:'msg',x:360,y:1180,n:'Enviar mensaje #3',rows:[['txt','Última cosa y te lo paso 😉\n¿Cuánto facturas más o menos al mes?'],['btn','Menos de 5.000 €','f1'],['btn','5.000 – 20.000 €','f2'],['btn','Más de 20.000 €','f3'],['wait']],ft:['reply','nr']},
-   {id:'a31',k:'act',x:720,y:1370,n:'Acciones #10',rows:[['ln','Set User Field','Facturación to 5000'],['ln','Add Tag','Lead_Cualificado'],['ln','Start Flow','3 · Entrega']]},
-   {id:'a32',k:'act',x:720,y:1530,n:'Acciones #11',rows:[['ln','Set User Field','Facturación to 10000'],['ln','Add Tag','Lead_Cualificado'],['ln','Start Flow','3 · Entrega']]},
-   {id:'a33',k:'act',x:720,y:1690,n:'Acciones #12',rows:[['ln','Set User Field','Facturación to 20000'],['ln','Add Tag','Lead_Cualificado'],['ln','Start Flow','3 · Entrega']]},
-   {id:'q4',k:'msg',x:360,y:1620,n:'Enviar mensaje #4',rows:[['txt','Por cierto, ¿ya cobras con Kunfupay?'],['btn','Sí','y'],['btn','Todavía no','x'],['wait']],ft:['reply','nr']},
-   {id:'a41',k:'act',x:720,y:1850,n:'Acciones #13',rows:[['ln','Set User Field','Cliente_Kunfupay to Yes'],['ln','Start Flow','3 · Entrega']]},
-   {id:'a42',k:'act',x:720,y:1980,n:'Acciones #14',rows:[['ln','Set User Field','Cliente_Kunfupay to No'],['ln','Start Flow','3 · Entrega']]},
-   {id:'aT',k:'act',x:1080,y:760,n:'Acciones #15',rows:[['ln','Set User Field','Respuesta_libre to Last Text Input'],['ln','Add Tag','Revisar_humano'],['ln','Start Flow','3 · Entrega']]},
-   {id:'aN',k:'act',x:1080,y:1000,n:'Acciones #16',rows:[['ln','Start Flow','3 · Entrega']]},
-   {id:'a0',k:'act',x:360,y:2020,n:'Acciones #17',rows:[['ln','Start Flow','3 · Entrega']]},
-  ],
-  edges:[['c1','p1','a0'],['c1','p2','a0'],['c1','p3','q1'],['c1','p4','q2'],['c1','p5','q3'],['c1','p6','q4'],['c1','p7','a0'],
-   ['q1','s','a11'],['q1','n','a12'],['q1','k','a13'],
-   ['q2','r1','a21'],['q2','r2','a22'],['q2','r3','a23'],['q2','r4','a24'],['q2','r5','a25'],['q2','r6','a26'],
-   ['q3','f1','a31'],['q3','f2','a32'],['q3','f3','a33'],
-   ['q4','y','a41'],['q4','x','a42'],
-   ['q1','reply','aT'],['q2','reply','aT'],['q3','reply','aT'],['q4','reply','aT'],
-   ['q1','nr','aN'],['q2','nr','aN'],['q3','nr','aN'],['q4','nr','aN']]},
- f3:{tab:'3 · Entrega',desc:'<b>Entrega el recurso y propone el siguiente paso según el perfil.</b> A las 2 horas pregunta si lo pudo ver. Solo si responde «Sí» recibe la propuesta: ventas, registro o herramientas gratis.',
-  nodes:[
-   {id:'d1',k:'del',x:0,y:300,n:'Pausa inteligente #1',rows:[['ln','','Wait for 20 Seconds and then continue']],ft:['next']},
-   {id:'e1',k:'msg',x:300,y:240,n:'Enviar mensaje #1',rows:[['txt','¡Aquí lo tienes, {{first name}}! 👇'],['url','{{Recurso_Nombre}}'],['aud','Recurso.m4a','10–15 s: «te lo dejo aquí, míratelo con calma» · grabar']],ft:['next']},
-   {id:'b1',k:'act',x:620,y:300,n:'Acciones #1',rows:[['ln','Add Tag','Recurso_entregado'],['ln','Increment Field','Recursos_Recibidos +1']],ft:['next']},
-   {id:'k1',k:'cond',x:930,y:280,n:'Condición #1',rows:[['c','Tag Pausa is set','p1'],['c','Cliente_Kunfupay is Yes','p2'],['cn','p3']]},
-   {id:'e2',k:'msg',x:1250,y:60,n:'Enviar mensaje #2',rows:[['txt','Si necesitas algo con tu cuenta o tu tienda, escríbeme por aquí y lo vemos 💜']]},
-   {id:'d2',k:'del',x:1250,y:400,n:'Pausa inteligente #2',rows:[['ln','','Wait for 2 Hours and then continue']],ft:['next']},
-   {id:'e3',k:'msg',x:1560,y:360,n:'Enviar mensaje #3',rows:[['txt','¿Pudiste verlo? 👀'],['btn','Sí, me sirvió 🙌','si'],['btn','Aún no','no']],ft:['nr']},
-   {id:'e4',k:'msg',x:1880,y:120,n:'Enviar mensaje #4',rows:[['txt','Sin prisa 💜 Ahí lo tienes cuando quieras.']]},
-   {id:'k2',k:'cond',x:1880,y:420,n:'Condición #2',rows:[['c','Negocio_Digital is Yes and Factura is Yes and Facturación ≥ 10000','A'],['c','Negocio_Digital is Yes and Factura is Yes','B'],['c','Factura is No','C'],['c','Negocio_Digital is No','D'],['cn','E']]},
-   {id:'d3',k:'del',x:2200,y:240,n:'Pausa inteligente #3',rows:[['ln','','Wait for 40 Seconds and then continue']],ft:['next']},
-   {id:'e5',k:'msg',x:2500,y:180,n:'Enviar mensaje #5',rows:[['txt','¡Perfecto! Te paso el contacto de un compañero para que te ayude a aplicarlo en tu negocio 🙌'],['aud','Formulario lleno.m4a','el mismo audio de tu flujo de DM'],['txt','Haz clic aquí y escríbele por WhatsApp'],['url','Hablar con Taiab']],ft:['next']},
-   {id:'b2',k:'act',x:2820,y:260,n:'Acciones #2',rows:[['ln','Add Tag','Lead_Cualificado'],['ln','Add Tag','Pausa']],ft:['next']},
-   {id:'d4',k:'del',x:3120,y:270,n:'Pausa inteligente #4',rows:[['ln','','Wait for 2 Days and then continue']],ft:['next']},
-   {id:'b3',k:'act',x:3420,y:270,n:'Acciones #3',rows:[['ln','Remove Tag','Pausa']]},
-   {id:'e6',k:'msg',x:2200,y:560,n:'Enviar mensaje #6',rows:[['txt','Si quieres aplicarlo ya: con Kunfupay tus alumnos te pagan con el método de su país, y la factura de cada venta se la hacemos nosotros.'],['txt','Crea tu cuenta y pide tu tienda en 2 minutos 👇'],['url','Crear mi cuenta']],ft:['next']},
-   {id:'b4',k:'act',x:2520,y:640,n:'Acciones #4',rows:[['ln','Add Tag','CTA_Registro']]},
-   {id:'e7',k:'msg',x:2200,y:860,n:'Enviar mensaje #7',rows:[['txt','Cuando empieces a vender, aquí estamos 💜 Si quieres, ya puedes crear tu cuenta gratis y tener todo listo para tu primer cobro.'],['url','Crear mi cuenta']]},
-   {id:'e8',k:'msg',x:2200,y:1090,n:'Enviar mensaje #8',rows:[['aud','Descalificados.m4a','el mismo audio de tu flujo de DM'],['txt','Si quieres puedes registrarte en Kunfupay, ¡tenemos muchas herramientas gratuitas para emprendedores!'],['url','¡CLARO!']]},
-  ],
-  edges:[['d1','next','e1'],['e1','next','b1'],['b1','next','k1'],['k1','p2','e2'],['k1','p3','d2'],['d2','next','e3'],['e3','no','e4'],['e3','si','k2'],
-   ['k2','A','d3'],['d3','next','e5'],['e5','next','b2'],['b2','next','d4'],['d4','next','b3'],['k2','B','e6'],['e6','next','b4'],['k2','C','e7'],['k2','D','e8']]},
-};
+const FL={desc:'<b>Un solo flujo por reel, completo.</b> Comenta la palabra → recibe la apertura → una sola pregunta (la primera que falte, nunca repetida) → recibe el recurso → a las 2 h, siguiente paso según su perfil. Para otro reel, duplica este flujo y cambia la palabra, el recurso y el tag del bloque «Acciones #1».',
+ nodes:[
+  {id:'w',k:'trig',x:0,y:900,n:'When…',rows:[['tc','User comments on your Post or Reel','Reel «GUIA» · Keyword: GUIA · Respuesta pública: ON («¡Te lo mando por DM! 📩» / «Revisa tus mensajes 💜» / «Enviado 🙌»)'],['tc','User sends a message','Message contains: GUIA']],ft:['then']},
+  {id:'m1',k:'msg',x:330,y:900,n:'Enviar mensaje #1',rows:[['txt','¡Hola {{first name}}! 🙌\nAquí tienes lo que pediste. Pulsa abajo y te lo paso por aquí 👇'],['btn','¡Lo quiero! 🎁','b1']]},
+  {id:'a1',k:'act',x:650,y:870,n:'Acciones #1',rows:[['ln','Set User Field','Recurso_Nombre to Guía para cobrar a LATAM'],['ln','Set User Field','Recurso_Link to https://…/guia?utm_source=instagram&utm_medium=manychat&utm_campaign=reel_recursos&utm_content=guia'],['ln','Add Tag','Inbound_Reel_20261203_Guia'],['ln','Set User Field','Fuente to Reel (solo si está vacío)'],['ln','Increment Field','Recursos_Pedidos +1']],ft:['next']},
+  {id:'c1',k:'cond',x:970,y:840,n:'Condición #1',rows:[['c','Tag Pausa is set','p1'],['c','Cliente_Kunfupay is Yes','p2'],['c','Factura is not set','p3'],['c','Negocio_Digital is not set','p4'],['c','Negocio_Digital is Yes and Factura is Yes and Facturación is not set','p5'],['c','Factura is Yes and Cliente_Kunfupay is not set','p6'],['cn','p7']]},
+  {id:'q1',k:'msg',x:1310,y:0,n:'Enviar mensaje #2',rows:[['txt','Antes de pasártelo, una pregunta rápida para saber qué contarte 👇'],['txt','¿Ya vendes algo con tu negocio?'],['btn','Sí, ya vendo','s'],['btn','Todavía no','n'],['btn','Ya uso Kunfupay','k'],['wait']],ft:['reply','nr']},
+  {id:'a11',k:'act',x:1670,y:0,n:'Acciones #2',rows:[['ln','Set User Field','Factura to Yes']],ft:['next']},
+  {id:'a12',k:'act',x:1670,y:130,n:'Acciones #3',rows:[['ln','Set User Field','Factura to No']],ft:['next']},
+  {id:'a13',k:'act',x:1670,y:260,n:'Acciones #4',rows:[['ln','Set User Field','Cliente_Kunfupay to Yes']],ft:['next']},
+  {id:'q2',k:'msg',x:1310,y:420,n:'Enviar mensaje #3',rows:[['txt','¡Genial! 🙌 ¿Y qué vendes (o te gustaría vender)?'],['qr','Cursos o formación','r1'],['qr','Mentorías o coaching','r2'],['qr','Comunidad o membresía','r3'],['qr','Software','r4'],['qr','Servicios o agencia','r5'],['qr','Producto físico','r6'],['wait']],ft:['reply','nr']},
+  {id:'a21',k:'act',x:1670,y:420,n:'Acciones #5',rows:[['ln','Set User Field','Negocio_Digital to Yes'],['ln','Add Tag','Cursos o formación']],ft:['next']},
+  {id:'a22',k:'act',x:1670,y:585,n:'Acciones #6',rows:[['ln','Set User Field','Negocio_Digital to Yes'],['ln','Add Tag','Mentorías, coaching']],ft:['next']},
+  {id:'a23',k:'act',x:1670,y:750,n:'Acciones #7',rows:[['ln','Set User Field','Negocio_Digital to Yes'],['ln','Add Tag','Comunidad o membresía']],ft:['next']},
+  {id:'a24',k:'act',x:1670,y:915,n:'Acciones #8',rows:[['ln','Set User Field','Negocio_Digital to Yes'],['ln','Add Tag','Software o SaaS']],ft:['next']},
+  {id:'a25',k:'act',x:1670,y:1080,n:'Acciones #9',rows:[['ln','Set User Field','Negocio_Digital to Yes'],['ln','Add Tag','Servicios o agencia']],ft:['next']},
+  {id:'a26',k:'act',x:1670,y:1245,n:'Acciones #10',rows:[['ln','Set User Field','Negocio_Digital to No']],ft:['next']},
+  {id:'q3',k:'msg',x:1310,y:1340,n:'Enviar mensaje #4',rows:[['txt','Última cosa y te lo paso 😉\n¿Cuánto facturas más o menos al mes?'],['btn','Menos de 5.000 €','f1'],['btn','5.000 – 20.000 €','f2'],['btn','Más de 20.000 €','f3'],['wait']],ft:['reply','nr']},
+  {id:'a31',k:'act',x:1670,y:1400,n:'Acciones #11',rows:[['ln','Set User Field','Facturación to 5000'],['ln','Add Tag','Lead_Cualificado']],ft:['next']},
+  {id:'a32',k:'act',x:1670,y:1565,n:'Acciones #12',rows:[['ln','Set User Field','Facturación to 10000'],['ln','Add Tag','Lead_Cualificado']],ft:['next']},
+  {id:'a33',k:'act',x:1670,y:1730,n:'Acciones #13',rows:[['ln','Set User Field','Facturación to 20000'],['ln','Add Tag','Lead_Cualificado']],ft:['next']},
+  {id:'q4',k:'msg',x:1310,y:1800,n:'Enviar mensaje #5',rows:[['txt','Por cierto, ¿ya cobras con Kunfupay?'],['btn','Sí','y'],['btn','Todavía no','x'],['wait']],ft:['reply','nr']},
+  {id:'a41',k:'act',x:1670,y:1900,n:'Acciones #14',rows:[['ln','Set User Field','Cliente_Kunfupay to Yes']],ft:['next']},
+  {id:'a42',k:'act',x:1670,y:2030,n:'Acciones #15',rows:[['ln','Set User Field','Cliente_Kunfupay to No']],ft:['next']},
+  {id:'aT',k:'act',x:1670,y:2160,n:'Acciones #16',rows:[['ln','Set User Field','Respuesta_libre to Last Text Input'],['ln','Add Tag','Revisar_humano']],ft:['next']},
+  {id:'d1',k:'del',x:2060,y:1000,n:'Pausa inteligente #1',rows:[['ln','','Wait for 20 Seconds and then continue']],ft:['next']},
+  {id:'e1',k:'msg',x:2360,y:950,n:'Enviar mensaje #6',rows:[['txt','¡Aquí lo tienes, {{first name}}! 👇'],['url','{{Recurso_Nombre}}'],['aud','Recurso.m4a','10–15 s: «te lo dejo aquí, míratelo con calma» · grabar']],ft:['next']},
+  {id:'b1',k:'act',x:2680,y:1000,n:'Acciones #17',rows:[['ln','Add Tag','Recurso_entregado'],['ln','Increment Field','Recursos_Recibidos +1']],ft:['next']},
+  {id:'k1',k:'cond',x:2990,y:990,n:'Condición #2',rows:[['c','Tag Pausa is set','p1'],['c','Cliente_Kunfupay is Yes','p2'],['cn','p3']]},
+  {id:'e2',k:'msg',x:3310,y:780,n:'Enviar mensaje #7',rows:[['txt','Si necesitas algo con tu cuenta o tu tienda, escríbeme por aquí y lo vemos 💜']]},
+  {id:'d2',k:'del',x:3310,y:1110,n:'Pausa inteligente #2',rows:[['ln','','Wait for 2 Hours and then continue']],ft:['next']},
+  {id:'e3',k:'msg',x:3620,y:1070,n:'Enviar mensaje #8',rows:[['txt','¿Pudiste verlo? 👀'],['btn','Sí, me sirvió 🙌','si'],['btn','Aún no','no']],ft:['nr']},
+  {id:'e4',k:'msg',x:3940,y:840,n:'Enviar mensaje #9',rows:[['txt','Sin prisa 💜 Ahí lo tienes cuando quieras.']]},
+  {id:'k2',k:'cond',x:3940,y:1120,n:'Condición #3',rows:[['c','Negocio_Digital is Yes and Factura is Yes and Facturación ≥ 10000','A'],['c','Negocio_Digital is Yes and Factura is Yes','B'],['c','Factura is No','C'],['c','Negocio_Digital is No','D'],['cn','E']]},
+  {id:'d3',k:'del',x:4260,y:950,n:'Pausa inteligente #3',rows:[['ln','','Wait for 40 Seconds and then continue']],ft:['next']},
+  {id:'e5',k:'msg',x:4560,y:880,n:'Enviar mensaje #10',rows:[['txt','¡Perfecto! Te paso el contacto de un compañero para que te ayude a aplicarlo en tu negocio 🙌'],['aud','Formulario lleno.m4a','el mismo audio de tu flujo de DM'],['txt','Haz clic aquí y escríbele por WhatsApp'],['url','Hablar con Taiab']],ft:['next']},
+  {id:'b2',k:'act',x:4880,y:960,n:'Acciones #18',rows:[['ln','Add Tag','Lead_Cualificado'],['ln','Add Tag','Pausa']],ft:['next']},
+  {id:'d4',k:'del',x:5180,y:970,n:'Pausa inteligente #4',rows:[['ln','','Wait for 2 Days and then continue']],ft:['next']},
+  {id:'b3',k:'act',x:5480,y:970,n:'Acciones #19',rows:[['ln','Remove Tag','Pausa']]},
+  {id:'e6',k:'msg',x:4260,y:1270,n:'Enviar mensaje #11',rows:[['txt','Si quieres aplicarlo ya: con Kunfupay tus alumnos te pagan con el método de su país, y la factura de cada venta se la hacemos nosotros.'],['txt','Crea tu cuenta y pide tu tienda en 2 minutos 👇'],['url','Crear mi cuenta']],ft:['next']},
+  {id:'b4',k:'act',x:4580,y:1350,n:'Acciones #20',rows:[['ln','Add Tag','CTA_Registro']]},
+  {id:'e7',k:'msg',x:4260,y:1570,n:'Enviar mensaje #12',rows:[['txt','Cuando empieces a vender, aquí estamos 💜 Si quieres, ya puedes crear tu cuenta gratis y tener todo listo para tu primer cobro.'],['url','Crear mi cuenta']]},
+  {id:'e8',k:'msg',x:4260,y:1800,n:'Enviar mensaje #13',rows:[['aud','Descalificados.m4a','el mismo audio de tu flujo de DM'],['txt','Si quieres puedes registrarte en Kunfupay, ¡tenemos muchas herramientas gratuitas para emprendedores!'],['url','¡CLARO!']]},
+ ],
+ edges:[['w','then','m1'],['m1','b1','a1'],['a1','next','c1'],
+  ['c1','p1','d1'],['c1','p2','d1'],['c1','p3','q1'],['c1','p4','q2'],['c1','p5','q3'],['c1','p6','q4'],['c1','p7','d1'],
+  ['q1','s','a11'],['q1','n','a12'],['q1','k','a13'],
+  ['q2','r1','a21'],['q2','r2','a22'],['q2','r3','a23'],['q2','r4','a24'],['q2','r5','a25'],['q2','r6','a26'],
+  ['q3','f1','a31'],['q3','f2','a32'],['q3','f3','a33'],
+  ['q4','y','a41'],['q4','x','a42'],
+  ['q1','reply','aT'],['q2','reply','aT'],['q3','reply','aT'],['q4','reply','aT'],
+  ['q1','nr','d1'],['q2','nr','d1'],['q3','nr','d1'],['q4','nr','d1'],
+  ['a11','next','d1'],['a12','next','d1'],['a13','next','d1'],['a21','next','d1'],['a22','next','d1'],['a23','next','d1'],['a24','next','d1'],['a25','next','d1'],['a26','next','d1'],['a31','next','d1'],['a32','next','d1'],['a33','next','d1'],['a41','next','d1'],['a42','next','d1'],['aT','next','d1'],
+  ['d1','next','e1'],['e1','next','b1'],['b1','next','k1'],['k1','p2','e2'],['k1','p3','d2'],['d2','next','e3'],['e3','no','e4'],['e3','si','k2'],
+  ['k2','A','d3'],['d3','next','e5'],['e5','next','b2'],['b2','next','d4'],['d4','next','b3'],['k2','B','e6'],['e6','next','b4'],['k2','C','e7'],['k2','D','e8']]};
+const F={one:FL};
 const DET={
- 'f1:w':['Disparador del reel',['Automation → New Automation → Instagram → «User comments on your Post or Reel».','Elige el reel y en «Keywords» escribe GUIA.','Activa «Reply publicly» y añade las 3 respuestas: ManyChat elige una al azar.','Añade un segundo disparador «User sends a message» con la misma palabra, para quien escribe por DM en vez de comentar.']],
- 'f1:m1':['Mensaje de apertura',['A quien comenta, Instagram solo deja mandarle un mensaje hasta que contesta. Por eso lleva botón: al pulsarlo se abre la conversación.','Si no pulsa, no recibe nada más.']],
- 'f1:a1':['Datos del recurso',['Set User Field: Recurso_Nombre y Recurso_Link (el enlace con su utm_content).','Add Tag: Inbound_Reel_AAAAMMDD_Tema, para saber de qué reel viene cada lead.','Start Flow: «2 · Router de preguntas».']],
- 'f2:c1':['Condición con varias ramas',['Igual que tu bloque «Condición»: una rama por línea, en este orden.','ManyChat se queda con la primera que se cumple.','Las ramas 5 y 6 llevan varias condiciones juntas (todas deben cumplirse).']],
- 'f2:q1':['Pregunta 1',['3 botones, cada uno a su bloque de Acciones.','Activa «Wait for text from contact» para quien escribe en vez de pulsar.','«If contact has not responded»: 15 minutos.']],
- 'f2:q2':['Pregunta 2',['Instagram solo permite 3 botones: aquí van 6 opciones, así que son «Quick replies».','Agencia, freelance y UGC entran en «Servicios o agencia»: son negocio digital.']],
- 'f2:q3':['Pregunta 3',['Solo la ve quien vende algo digital y ya factura.','Los tres tramos cubren todo el rango, sin el hueco de 5.000–10.000 € de tu flujo actual.']],
- 'f2:aT':['Escribió en vez de pulsar',['Guarda lo que escribió y avisa con el tag Revisar_humano.','La pregunta queda pendiente para el próximo recurso.']],
- 'f2:aN':['No respondió',['Le damos el recurso igual: nunca se queda sin lo que pidió.']],
- 'f3:e1':['Entrega',['Botón con URL dinámica: enlace {{Recurso_Link}}, texto {{Recurso_Nombre}}.','El audio es opcional.']],
- 'f3:k1':['¿Seguimos?',['Tag Pausa: alguien del equipo está hablando con él, aquí termina.','Cliente: solo se le ofrece ayuda.']],
- 'f3:e3':['Comprobación',['Pregunta fácil a las 2 horas. Si no contesta, no se le manda nada más por este recurso.']],
- 'f3:k2':['Perfil',['A: factura 10.000 € o más → ventas.','B: negocio digital que factura → registro.','C: aún no vende → cuenta gratis.','D: producto físico → herramientas gratis.','Sin datos: fin; la pregunta que falte llega con el próximo recurso.']],
- 'f3:e5':['Paso a ventas',['El mismo bloque que tu «Enviar mensaje #3» del flujo de DM.','Después, tag Pausa durante 2 días para que ninguna automatización pise la conversación.']],
- 'f3:e6':['Registro',['El botón abre {{Registro_Link}}: tu enlace de registro con utm_medium=manychat y utm_campaign=reel_recursos.']],
+ 'one:w':['Disparador del reel',['Automation → New Automation → Instagram → «User comments on your Post or Reel».','Elige el reel y en «Keywords» escribe GUIA.','Activa «Reply publicly» y añade las 3 respuestas: ManyChat elige una al azar.','Añade un segundo disparador «User sends a message» con la misma palabra, para quien escribe por DM en vez de comentar.']],
+ 'one:m1':['Mensaje de apertura',['A quien comenta, Instagram solo deja mandarle un mensaje hasta que contesta. Por eso lleva botón: al pulsarlo se abre la conversación.','Si no pulsa, no recibe nada más.']],
+ 'one:a1':['Datos del recurso',['Set User Field: Recurso_Nombre y Recurso_Link (el enlace con su utm_content).','Add Tag: Inbound_Reel_AAAAMMDD_Tema, para saber de qué reel viene cada lead.','Es lo único que cambias al duplicar el flujo para otro reel.']],
+ 'one:c1':['¿Qué pregunta toca?',['Igual que tu bloque «Condición»: una rama por línea, en este orden.','ManyChat se queda con la primera que se cumple.','Tag Pausa, ya cliente o ya lo sabemos todo → directo a la entrega, sin preguntar.','Las ramas 5 y 6 llevan varias condiciones juntas (todas deben cumplirse).']],
+ 'one:q1':['Pregunta 1',['3 botones, cada uno a su bloque de Acciones.','Activa «Wait for text from contact» para quien escribe en vez de pulsar.','«If contact has not responded»: 15 minutos, conectado a la entrega: recibe el recurso igual.']],
+ 'one:q2':['Pregunta 2',['Instagram solo permite 3 botones: aquí van 6 opciones, así que son «Quick replies».','Agencia, freelance y UGC entran en «Servicios o agencia»: son negocio digital.']],
+ 'one:q3':['Pregunta 3',['Solo la ve quien vende algo digital y ya factura.','Los tres tramos cubren todo el rango, sin el hueco de 5.000–10.000 € de tu flujo actual.']],
+ 'one:aT':['Escribió en vez de pulsar',['Guarda lo que escribió y avisa con el tag Revisar_humano.','La pregunta queda pendiente para el próximo recurso.']],
+ 
+ 'one:e1':['Entrega',['Botón con URL dinámica: enlace {{Recurso_Link}}, texto {{Recurso_Nombre}}.','El audio es opcional.']],
+ 'one:k1':['¿Seguimos?',['Tag Pausa: alguien del equipo está hablando con él, aquí termina.','Cliente: solo se le ofrece ayuda.']],
+ 'one:e3':['Comprobación',['Pregunta fácil a las 2 horas. Si no contesta, no se le manda nada más por este recurso.']],
+ 'one:k2':['Perfil',['A: factura 10.000 € o más → ventas.','B: negocio digital que factura → registro.','C: aún no vende → cuenta gratis.','D: producto físico → herramientas gratis.','Sin datos: fin; la pregunta que falte llega con el próximo recurso.']],
+ 'one:e5':['Paso a ventas',['El mismo bloque que tu «Enviar mensaje #3» del flujo de DM.','Después, tag Pausa durante 2 días para que ninguna automatización pise la conversación.']],
+ 'one:e6':['Registro',['El botón abre {{Registro_Link}}: tu enlace de registro con utm_medium=manychat y utm_campaign=reel_recursos.']],
 };
 const GUIDE=`<div class="gw">
 <section><h2>Reglas</h2><ol>
 <li><b>Una sola pregunta</b> antes de cada recurso.</li>
-<li><b>Nunca se repite:</b> la condición del flujo 2 salta lo que ya sabemos, con los mismos campos que tu flujo de DM.</li>
+<li><b>Nunca se repite:</b> la «Condición #1» salta lo que ya sabemos, con los mismos campos que tu flujo de DM.</li>
 <li><b>Orden:</b> ¿vende? → ¿qué vende? → ¿cuánto factura? → ¿ya usa Kunfupay?</li>
 <li><b>No se retiene el recurso:</b> si no contesta en 15 min, se lo damos igual.</li>
 <li><b>Pausas de 20–40 s</b> entre mensajes, como en tu flujo.</li>
@@ -189,9 +181,9 @@ const GUIDE=`<div class="gw">
 <li><b>Tag Pausa</b> = una persona está hablando con él: solo entrega, sin preguntas ni propuestas.</li>
 </ol></section>
 <section><h2>Para cada reel nuevo</h2><ol>
-<li>Duplica el flujo 1 (los flujos 2 y 3 no se tocan).</li>
+<li>Duplica este flujo.</li>
 <li>Cambia la palabra clave.</li>
-<li>Cambia Recurso_Nombre y Recurso_Link.</li>
+<li>En «Acciones #1», cambia Recurso_Nombre y Recurso_Link.</li>
 <li>Cambia el tag: Inbound_Reel_AAAAMMDD_Tema.</li>
 </ol></section>
 <section class="wide"><h2>Campos y etiquetas</h2><div class="scroll"><table>
@@ -213,9 +205,9 @@ const GUIDE=`<div class="gw">
 
 const board=document.getElementById('board'),svg=document.getElementById('wires'),det=document.getElementById('det'),vp=document.getElementById('vp'),zr=document.getElementById('zr'),guide=document.getElementById('guide');
 guide.innerHTML=GUIDE;
-let cur='f1',z=1,tx=24,ty=24,suppress=false;
+let cur='one',z=1,tx=24,ty=24,suppress=false;
 const HOME={};for(const f in F)F[f].nodes.forEach(n=>HOME[f+':'+n.id]=[n.x,n.y]);
-const KEY='kfp-manychat-reels-v2';
+const KEY='kfp-manychat-reels-v3';
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const f in F)F[f].nodes.forEach(n=>{const p=s[f+':'+n.id];if(p){n.x=p[0];n.y=p[1]}})}catch(e){}
 const save=()=>{try{const o={};for(const f in F)F[f].nodes.forEach(n=>o[f+':'+n.id]=[Math.round(n.x),Math.round(n.y)]);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
 const port=(nid,key,cls='')=>`<i class="pt ${cls}" data-p="${esc(nid)}:${esc(key)}"></i>`;
@@ -260,7 +252,7 @@ function open(n){board.querySelectorAll('.nd').forEach(x=>x.classList.toggle('se
  det.querySelector('.x').onclick=()=>{det.classList.remove('open');board.querySelectorAll('.nd').forEach(x=>x.classList.remove('sel'))}}
 
 const tabs=document.getElementById('tabs');
-tabs.innerHTML=Object.keys(F).map(f=>`<button data-f="${f}">${esc(F[f].tab)}</button>`).join('')+`<button data-f="guide">Campos y reglas</button>`;
+tabs.innerHTML=`<button data-f="one">Flujo completo</button><button data-f="guide">Campos y reglas</button>`;
 const setTab=f=>{tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
  if(f==='guide'){guide.classList.add('on');return}guide.classList.remove('on');cur=f;render();fit()};
 tabs.onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.f)};
@@ -295,7 +287,7 @@ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;
  if(nd){if(nd.moved){suppress=true;setTimeout(()=>suppress=false,0);nd.el.classList.remove('dragging');document.body.classList.remove('moving');save();draw()}nd=null}
  dr=null;vp.classList.remove('drag')};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
-setTab('f1');
+setTab('one');
 document.fonts&&document.fonts.ready.then(()=>{if(!guide.classList.contains('on'))fit()});
 }
 </script>
