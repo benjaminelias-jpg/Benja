@@ -117,12 +117,12 @@ svg text{font:13px Geist,system-ui,sans-serif;fill:var(--ink);paint-order:stroke
 </div></section>
 
 <section class="band" style="background:var(--card)"><div class="in">
-  <h2>La VSL casi no se reproduce, y no sabemos hasta dónde la ven</h2>
+  <h2>La VSL se reproduce, pero quien se registra no la ha visto</h2>
   <p class="s">Está como vídeo principal en las tres landings self-service v2 (fiscal, pagos globales y patrón), en un test A/B al 50 % contra la versión sin vídeo.</p>
   <div class="vsl" style="margin-top:18px">
     <div>
       <div class="big">21</div>
-      <p style="margin:6px 0 16px">reproducciones desde el 1 de diciembre, frente a 589 clics en el botón de esas mismas landings solo el día 2. Si la mitad ve la versión con vídeo, aproximadamente 1 de cada 15 le da al play (estimación).</p>
+      <p style="margin:6px 0 16px">reproducciones desde el 1 de diciembre, frente a unas 85 visitas a la versión con vídeo: aproximadamente 1 de cada 4 le da al play (estimación). Pero de 105 clics al registro desde esa versión, solo uno llevaba segundos de vídeo.</p>
       <div id="vslbars"></div>
     </div>
     <div class="cols">
@@ -189,8 +189,8 @@ document.getElementById('adsets').innerHTML=A.map(a=>`<div class="hb"><span>${es
 const B=[['Deja de pagar ManyChat · LATAM','AutoDM Registro','1,7 € / registro'],['ManyChat gratis · LATAM','AutoDM Registro','2,3 € / registro'],['Tarjeta en mano · LATAM B','Wallet','1,1 € / KYC'],['Tarjeta en mano · LATAM A','Wallet','1,6 € / KYC'],['Tarjeta en mano · Euronews','MediaAds','6,8 € / KYC'],['Le mandas el PDF · LATAM','Follow Me Ads','0,05 € / visita']];
 document.getElementById('best').innerHTML=`<tr><th>Anuncio</th><th>Campaña</th><th class="r">Coste</th></tr>`+B.map(b=>`<tr><td>${esc(b[0])}</td><td>${esc(b[1])}</td><td class="r">${esc(b[2])}</td></tr>`).join('');
 
-const T=[['Clics en el botón (2 dic)',589],['Reproducciones de la VSL (1–2 dic)',21]];
-document.getElementById('vslbars').innerHTML=T.map((t,i)=>`<div class="hb"><span>${esc(t[0])}</span><span class="t" style="background:var(--bg)"><i class="${i?'o':''}" style="width:${Math.max(1.5,t[1]/589*100)}%"></i></span><span class="v">${t[1]}</span></div>`).join('');
+const T=[['Visitas a la versión con vídeo (estimado)',85],['Reproducciones de la VSL',21]];
+document.getElementById('vslbars').innerHTML=T.map((t,i)=>`<div class="hb"><span>${esc(t[0])}</span><span class="t" style="background:var(--bg)"><i class="${i?'o':''}" style="width:${Math.max(1.5,t[1]/85*100)}%"></i></span><span class="v">${t[1]}</span></div>`).join('');
 
 // Retención de reels (% de quienes empiezan): 25, 50, 75, 100 %
 const S=[['Deja de pagar ManyChat',[22.7,14.5,11.6,8.0],1],['ManyChat gratis',[20.0,12.9,10.1,8.0],0],['Le mandas el PDF',[7.6,2.5,1.2,0.8],0],['Llegaste tarde',[2.6,0.8,0.4,0.3],0]];
